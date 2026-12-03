@@ -1,5 +1,4 @@
-# coderhouse-entrega-5
-Agente de razonamiento cíclico con memoria persistente
+# Agente de razonamiento cíclico con memoria persistente
 
 ## Qué hace
 
