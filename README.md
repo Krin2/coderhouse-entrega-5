@@ -1,2 +1,160 @@
 # coderhouse-entrega-5
 Agente de razonamiento cíclico con memoria persistente
+
+## Qué hace
+
+Un agente ReAct construido con LangGraph que **corrige un currículum y genera una versión
+optimizada para ATS** (los sistemas que filtran CV automáticamente).
+
+- Valida que haya información suficiente y, si falta, la pide.
+- Redacta el CV ATS, lo evalúa con un LLM y lo corrige hasta llegar a nota 9 o más.
+- Tras 3 evaluaciones sin llegar, pregunta si debe hacer 3 más.
+- Recuerda la conversación por `thread_id`, incluso después de cerrar el programa.
+- No inventa experiencia, cifras ni habilidades; el evaluador penaliza hacerlo.
+
+## Arquitectura
+
+```mermaid
+flowchart TB
+    START([Start]) --> A["agente: LLM con bind_tools"]
+    A --> C{tools_condition}
+    C -- "pide una herramienta" --> T["tools: ToolNode"]
+    T --> A
+    C -- "responde o pide datos" --> END([END])
+    A <-.-> DB[("AsyncSqliteSaver por thread_id")]
+    T <-.-> DB
+```
+
+No hay rutas fijas entre las tareas: el LLM decide qué herramienta usar a partir de los
+docstrings. La única arista condicional es `tools_condition`.
+
+| Herramienta | Función |
+|---|---|
+| `preparar_analisis` | Valida los datos del CV (Pydantic) y busca el puesto en una base SQLite simulada |
+| `evaluar_ats` | Un LLM liviano puntúa el CV de 0 a 10 y propone hasta 3 mejoras |
+| `autorizar_mas_iteraciones` | Habilita 3 evaluaciones más cuando el usuario lo acepta |
+
+El estado (`EstadoAgente`) hereda de `MessagesState` y agrega los datos del CV, el puesto,
+el contador de intentos y la mejor versión.
+
+Puestos disponibles: Desarrollador Backend Python, Analista de Datos, Desarrollador
+Frontend e Ingeniero DevOps. Se editan en
+[puestos.json](src/agente_cv/data/puestos.json).
+
+## Puesta en marcha (PowerShell)
+
+Requisitos: Python 3.12 o superior y una clave de API de OpenAI.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+Copy-Item .env.example .env   # completar OPENAI_API_KEY
+```
+
+Si PowerShell bloquea la activación:
+`Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned`.
+
+En Linux o macOS cambian la activación (`source .venv/bin/activate`) y las barras.
+
+## Uso
+
+```powershell
+# Conversación interactiva
+python -m agente_cv --thread-id mi-sesion
+
+# Un solo mensaje, adjuntando un CV y exportando la traza
+python -m agente_cv --thread-id demo --mensaje "Quiero un CV ATS para Desarrollador Backend Python." --cv ejemplos\cv_completo.txt --traza traces\demo.json
+
+# Continuar la misma sesión, en otro proceso
+python -m agente_cv --thread-id demo --mensaje "¿Qué cambiaste y qué nota sacó?" --traza traces\demo.json
+```
+
+| Opción | Efecto |
+|---|---|
+| `--thread-id` | Sesión a crear o continuar. Sin ella se genera una nueva |
+| `--mensaje` | Envía un mensaje y termina |
+| `--cv` | Adjunta un archivo de texto en UTF-8 |
+| `--traza` | Exporta a JSON toda la conversación del hilo |
+
+Los modelos y límites se cambian con las variables descritas en
+[.env.example](.env.example).
+
+## Trazas de ejecución
+
+Salidas reales con `gpt-6-luna`, usando datos ficticios.
+
+| Archivo | Qué demuestra | Herramientas del ciclo |
+|---|---|---|
+| [cv_correccion.json](traces/cv_correccion.json) | Razonamiento multi-paso con corrección | preparar → evaluar (8) → evaluar (10) |
+| [cv_completo.json](traces/cv_completo.json) | Memoria: la segunda pregunta se ejecuta en otro proceso | preparar → evaluar (10); luego responde sin herramientas |
+| [cv_incompleto.json](traces/cv_incompleto.json) | Pide aclaraciones y continúa | preparar (incompleto) → pregunta; preparar → evaluar (9) |
+
+Fragmento resumido de `cv_correccion.json`:
+
+```text
+Usuario: "Primero evaluá mi CV tal como está [...] Si no llega a 9, corregilo."
+ 1 agente  acción       preparar_analisis(datos_cv, puesto)
+ 2 tools   observación  estado: listo, requisitos del puesto
+ 3 agente  acción       evaluar_ats(CV original)
+ 4 tools   observación  nota 8 y mejoras
+ 5 agente  acción       evaluar_ats(CV corregido)
+ 6 tools   observación  nota 10
+ 7 agente  respuesta    entrega el CV corregido
+```
+
+## Decisiones de diseño
+
+- **`AsyncSqliteSaver`:** es la variante asíncrona de `SqliteSaver`. Se usa porque el grafo
+  corre con `asyncio` y el `SqliteSaver` síncrono no admite `ainvoke`.
+- **`recursion_limit = 10`:** el peor ciclo (preparar, 3 evaluaciones y respuesta) ocupa 9
+  pasos. Cada mensaje del usuario tiene su propio presupuesto. Si se alcanza el límite, se
+  entrega la mejor versión y el hilo queda utilizable.
+- **Límites en el código:** el máximo de intentos y la exigencia de una respuesta del
+  usuario antes de autorizar más no dependen de que el modelo obedezca. Que esa respuesta
+  sea un "sí" lo interpreta el modelo.
+- **Sin herramientas en paralelo:** evita que dos evaluaciones pisen el contador.
+- **Estado sucio:** al modelo se le envían el primer mensaje (el CV), los turnos recientes
+  que entren en `MAX_CARACTERES_HISTORIAL` y un resumen del estado. En SQLite se conserva
+  todo el historial.
+
+## Limitaciones
+
+- La nota la pone un LLM: puede variar entre ejecuciones (el CV de ejemplo sin corregir
+  obtuvo 8 y 9 en pruebas distintas).
+- La nota mide la calidad del CV ATS respecto de lo que contó la persona, no cuánto encaja
+  su perfil con el puesto. Un CV breve pero fiel puede sacar una nota alta.
+- Los pasos de "razonamiento" de la traza son la frase que el modelo escribe antes de cada
+  herramienta, no su razonamiento interno.
+- Para un CV o puesto sin relación con el anterior conviene usar un `thread_id` nuevo.
+- `checkpoints.sqlite` guarda en texto plano lo que escribas. Está excluido de Git.
+
+## Pruebas
+
+```powershell
+pytest
+```
+
+Usan un modelo y un evaluador falsos, así que no consumen API ni necesitan clave.
+
+## Estructura
+
+```text
+src/agente_cv/
+  config.py     variables de entorno
+  schemas.py    modelos Pydantic
+  state.py      estado del grafo
+  database.py   base simulada de puestos
+  tools.py      herramientas @tool
+  evaluator.py  evaluador LLM
+  prompts.py    instrucciones del agente
+  memory.py     recorte del historial
+  graph.py      StateGraph y tools_condition
+  runner.py     ejecución de turnos y recursion_limit
+  trace.py      exportación de la traza
+  main.py       interfaz de línea de comandos
+ejemplos/       CV ficticios
+traces/         trazas ReAct
+tests/          pruebas con Pytest
+doc/            consigna, criterios y propuesta inicial
+```
