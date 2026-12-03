@@ -1,5 +1,8 @@
 """Ejecución de un turno de conversación sobre un hilo persistente."""
 
+import os
+from datetime import datetime
+
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.errors import GraphRecursionError
@@ -17,10 +20,16 @@ async def ejecutar_turno(grafo: Grafo, thread_id: str, texto: str, recursion_lim
     # Un error o un Ctrl+C anterior pueden haber dejado una llamada sin responder.
     await _cerrar_pendientes(grafo, config, "El turno anterior se interrumpió.")
     try:
-        estado = await grafo.ainvoke({"messages": [HumanMessage(texto)]}, config)
+        estado = await grafo.ainvoke({"messages": [_mensaje_usuario(texto)]}, config)
     except GraphRecursionError:
         return await _cerrar_por_limite(grafo, config)
     return str(estado["messages"][-1].text)
+
+
+def _mensaje_usuario(texto: str) -> HumanMessage:
+    """Anota cuándo y en qué proceso llegó el mensaje (no se envía al modelo)."""
+    origen = {"fecha": datetime.now().astimezone().isoformat(timespec="seconds"), "pid": os.getpid()}
+    return HumanMessage(texto, response_metadata=origen)
 
 
 async def _cerrar_pendientes(grafo: Grafo, config: RunnableConfig, texto: str) -> bool:

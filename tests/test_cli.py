@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 from conftest import EvaluadorFalso, evaluar, modelo_con_guion, preparar
@@ -29,6 +30,8 @@ async def test_traza_registra_el_ciclo_react(tmp_path: Path, texto_cv: str) -> N
     assert pasos[1]["herramienta"] == "preparar_analisis"
     assert pasos[3]["resultado"]["nota"] == 9
     assert traza["recursion_limit"] == 10
+    assert traza["turnos"][0]["pid"] == os.getpid()
+    assert traza["turnos"][0]["fecha"]
 
 
 def test_mensaje_combina_texto_y_archivo(tmp_path: Path) -> None:

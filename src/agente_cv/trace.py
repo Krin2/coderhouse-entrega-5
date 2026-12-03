@@ -31,7 +31,7 @@ def construir_traza(mensajes: Sequence[AnyMessage]) -> list[dict[str, Any]]:
     }
     for mensaje in mensajes:
         if isinstance(mensaje, HumanMessage):
-            turnos.append({"usuario": mensaje.text, "pasos": []})
+            turnos.append({**mensaje.response_metadata, "usuario": mensaje.text, "pasos": []})
             paso = 0
             continue
         paso += 1
@@ -66,6 +66,8 @@ async def exportar_traza(grafo: Grafo, thread_id: str, config: Configuracion, ru
         "modelo": config.modelo,
         "modelo_evaluador": config.modelo_evaluador,
         "recursion_limit": config.recursion_limit,
+        "max_intentos": config.max_intentos,
+        "nota_minima": config.nota_minima,
         "turnos": construir_traza(estado.values.get("messages", [])),
     }
     ruta.parent.mkdir(parents=True, exist_ok=True)
