@@ -32,7 +32,12 @@ async def ejecutar(
 async def estado_listo(**extra: Any) -> dict[str, Any]:
     ficha = await buscar_puesto("backend python")
     assert ficha is not None
-    return {"messages": [HumanMessage("mi cv")], "puesto": ficha.model_dump(), **extra}
+    return {
+        "messages": [HumanMessage("mi cv")],
+        "puesto": ficha.model_dump(),
+        "ultimo_puesto": ficha.nombre,
+        **extra,
+    }
 
 
 async def test_cv_incompleto_pide_datos() -> None:
@@ -71,6 +76,25 @@ async def test_cambiar_de_puesto_sin_mensaje_nuevo_no_reinicia_intentos() -> Non
         EvaluadorFalso(), "preparar_analisis", estado, datos_cv=DATOS_COMPLETOS, puesto="devops"
     )
     assert cambios["intentos"] == 0
+
+
+async def test_puesto_fallido_en_medio_no_oculta_el_cambio() -> None:
+    estado = await estado_listo(intentos=1, mejor_nota=7, mejor_cv="CV BACKEND", marca_preparacion=1)
+    estado["messages"].append(HumanMessage("astronauta"))
+    _, cambios = await ejecutar(
+        EvaluadorFalso(),
+        "preparar_analisis",
+        estado,
+        datos_cv=DATOS_COMPLETOS,
+        puesto="astronauta",
+    )
+    estado.update(cambios)
+
+    estado["messages"].append(HumanMessage("mejor devops"))
+    _, cambios = await ejecutar(
+        EvaluadorFalso(), "preparar_analisis", estado, datos_cv=DATOS_COMPLETOS, puesto="devops"
+    )
+    assert (cambios["intentos"], cambios["mejor_cv"]) == (0, "")
 
 
 async def test_evaluar_sin_preparar_devuelve_error() -> None:

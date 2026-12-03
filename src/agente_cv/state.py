@@ -16,6 +16,8 @@ class EstadoAgente(MessagesState):
 
     datos_cv: NotRequired[dict[str, Any] | None]
     puesto: NotRequired[dict[str, Any] | None]
+    ultimo_puesto: NotRequired[str]
+    """Último puesto listo para evaluar; no se borra si una preparación falla."""
     intentos: NotRequired[int]
     mejor_nota: NotRequired[int | None]
     mejor_cv: NotRequired[str]

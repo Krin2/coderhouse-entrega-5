@@ -76,16 +76,19 @@ def crear_herramientas(
                 resultado["puestos_sugeridos"] = sugerir_puestos(puesto)
             return _responder(tool_call_id, resultado, puesto=None, **cambios)
 
-        anterior = estado.get("puesto")
-        cambio_de_puesto = anterior is not None and anterior["nombre"] != ficha.nombre
-        # Los intentos solo se reinician si el cambio de puesto lo pidió el usuario
-        # en un mensaje nuevo: el modelo no puede usarlo para saltarse el límite.
-        if cambio_de_puesto and mensajes > estado.get("marca_preparacion", 0):
-            cambios.update(intentos=0, mejor_nota=None, mejor_cv="", marca_limite=None)
+        anterior = estado.get("ultimo_puesto")
+        if anterior is not None and anterior != ficha.nombre:
+            # La mejor versión pertenece al puesto anterior.
+            cambios.update(mejor_nota=None, mejor_cv="")
+            # Los intentos solo se reinician si el cambio lo pidió el usuario en un
+            # mensaje nuevo: el modelo no puede usarlo para saltarse el límite.
+            if mensajes > estado.get("marca_preparacion", 0):
+                cambios.update(intentos=0, marca_limite=None)
         return _responder(
             tool_call_id,
             {"estado": "listo", "requisitos": ficha.model_dump(exclude={"alias"})},
             puesto=ficha.model_dump(),
+            ultimo_puesto=ficha.nombre,
             marca_preparacion=mensajes,
             **cambios,
         )
