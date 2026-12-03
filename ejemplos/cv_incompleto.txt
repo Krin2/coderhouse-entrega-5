@@ -1,0 +1,5 @@
+CV (datos ficticios)
+
+Nombre: Sam Prueba
+
+Me interesa trabajar con datos. Sé usar Excel y algo de SQL.

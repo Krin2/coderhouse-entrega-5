@@ -1,0 +1,19 @@
+CV (datos ficticios)
+
+Nombre: Alex Ejemplo
+Email: alex.ejemplo@example.com
+Teléfono: +00 000 0000
+
+Perfil: Hago programas en Python desde hace unos años y me gusta el backend.
+
+Experiencia:
+- Programador, Empresa Ficticia SA, 2022 - 2025. Hice APIs con FastAPI para el área de ventas.
+  Pasé consultas lentas a PostgreSQL optimizado y el tiempo de respuesta bajó de 4 s a 800 ms.
+  Escribí tests con Pytest. Usábamos Docker y Git.
+- Soporte técnico, Comercio Inventado SRL, 2020 - 2022. Atendía unos 30 tickets por semana y
+  armé scripts en Python que ahorraban 5 horas semanales.
+
+Educación:
+- Tecnicatura en Programación, Instituto Imaginario, 2019 - 2021.
+
+Habilidades: Python, FastAPI, SQL, PostgreSQL, Docker, Git, Pytest, API REST

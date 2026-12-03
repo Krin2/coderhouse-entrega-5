@@ -1,0 +1,46 @@
+[
+  {
+    "nombre": "Desarrollador Backend Python",
+    "alias": ["backend python", "python developer", "desarrollador python", "backend developer"],
+    "palabras_clave": ["Python", "FastAPI", "SQL", "PostgreSQL", "Docker", "Git", "API REST", "Pytest"],
+    "requisitos": [
+      "Experiencia desarrollando y manteniendo APIs",
+      "Modelado y consulta de bases de datos relacionales",
+      "Pruebas automatizadas",
+      "Logros cuantificados en la experiencia laboral"
+    ]
+  },
+  {
+    "nombre": "Analista de Datos",
+    "alias": ["data analyst", "analista de data", "analista bi"],
+    "palabras_clave": ["SQL", "Python", "Excel", "Power BI", "ETL", "Estadística", "Dashboards", "KPI"],
+    "requisitos": [
+      "Construcción de tableros e informes",
+      "Limpieza y transformación de datos",
+      "Comunicación de hallazgos a áreas de negocio",
+      "Logros cuantificados en la experiencia laboral"
+    ]
+  },
+  {
+    "nombre": "Desarrollador Frontend",
+    "alias": ["frontend developer", "frontend", "desarrollador react"],
+    "palabras_clave": ["JavaScript", "TypeScript", "React", "HTML", "CSS", "Git", "API REST", "Testing"],
+    "requisitos": [
+      "Desarrollo de interfaces responsivas",
+      "Consumo de APIs",
+      "Criterios de accesibilidad y rendimiento",
+      "Logros cuantificados en la experiencia laboral"
+    ]
+  },
+  {
+    "nombre": "Ingeniero DevOps",
+    "alias": ["devops", "devops engineer", "sre"],
+    "palabras_clave": ["Linux", "Docker", "Kubernetes", "CI/CD", "Terraform", "AWS", "Monitoreo", "Git"],
+    "requisitos": [
+      "Automatización de despliegues",
+      "Infraestructura como código",
+      "Gestión de incidentes y observabilidad",
+      "Logros cuantificados en la experiencia laboral"
+    ]
+  }
+]
