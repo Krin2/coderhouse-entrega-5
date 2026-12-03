@@ -27,6 +27,17 @@ def _responder(tool_call_id: str, contenido: dict[str, Any], **cambios: Any) -> 
     return Command(update={**cambios, "messages": [mensaje]})
 
 
+def _marcar_limite(estado: EstadoAgente) -> dict[str, int]:
+    """Anota cuándo se le debe preguntar al usuario, si todavía no estaba anotado.
+
+    Cubre el caso en que el último intento aprobó y por eso no se preguntó nada:
+    la autorización exige un mensaje posterior a este momento.
+    """
+    if estado.get("marca_limite") is not None:
+        return {}
+    return {"marca_limite": len(mensajes_usuario(estado["messages"]))}
+
+
 def crear_herramientas(
     evaluador: Evaluador, max_intentos: int = 3, nota_minima: int = 9
 ) -> list[BaseTool]:
@@ -107,6 +118,7 @@ def crear_herramientas(
                     "error": f"Se agotaron los {max_intentos} intentos.",
                     "siguiente_paso": "Pregunta al usuario si quiere más iteraciones.",
                 },
+                **_marcar_limite(estado),
             )
         try:
             evaluacion = await evaluador.evaluar(
@@ -158,13 +170,14 @@ def crear_herramientas(
         respuesta posterior dijo que sí. Si dijo que no, no la uses: entrega la mejor
         versión.
         """
-        marca = estado.get("marca_limite")
-        if marca is None:
+        if estado.get("intentos", 0) < max_intentos:
             return _responder(tool_call_id, {"error": "Todavía quedan intentos disponibles."})
-        if len(mensajes_usuario(estado["messages"])) <= marca:
+        marca = estado.get("marca_limite")
+        if marca is None or len(mensajes_usuario(estado["messages"])) <= marca:
             return _responder(
                 tool_call_id,
                 {"error": "El usuario aún no respondió. Pregúntale y espera su respuesta."},
+                **_marcar_limite(estado),
             )
         return _responder(
             tool_call_id,

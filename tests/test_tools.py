@@ -1,6 +1,7 @@
 import json
 from typing import Any
 
+import pytest
 from conftest import DATOS_COMPLETOS, EvaluadorFalso
 from langchain_core.messages import HumanMessage
 from langgraph.types import Command
@@ -113,6 +114,21 @@ async def test_fallo_del_evaluador_no_consume_intento() -> None:
     )
     assert "TimeoutError" in respuesta["error"]
     assert cambios == {}
+
+
+@pytest.mark.parametrize("primera", ["evaluar_ats", "autorizar_mas_iteraciones"])
+async def test_limite_agotado_con_nota_aprobada_no_bloquea_el_hilo(primera: str) -> None:
+    """El tercer intento aprobó (no hay marca) y el usuario pide otro cambio."""
+    estado = await estado_listo(intentos=3, mejor_nota=10)
+    args = {"cv_ats": "cv"} if primera == "evaluar_ats" else {}
+    respuesta, cambios = await ejecutar(EvaluadorFalso(), primera, estado, **args)
+    assert "error" in respuesta
+    assert cambios == {"marca_limite": 1}
+
+    estado.update(cambios)
+    estado["messages"].append(HumanMessage("sí, más iteraciones"))
+    _, cambios = await ejecutar(EvaluadorFalso(), "autorizar_mas_iteraciones", estado)
+    assert cambios == {"intentos": 0, "marca_limite": None}
 
 
 async def test_autorizacion_exige_respuesta_del_usuario() -> None:
