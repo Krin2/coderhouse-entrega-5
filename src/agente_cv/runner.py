@@ -1,9 +1,10 @@
 """Ejecución de un turno de conversación sobre un hilo persistente."""
 
 import os
+from collections.abc import Callable
 from datetime import datetime
 
-from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.errors import GraphRecursionError
 
@@ -14,16 +15,33 @@ def configuracion_hilo(thread_id: str, recursion_limit: int) -> RunnableConfig:
     return {"configurable": {"thread_id": thread_id}, "recursion_limit": recursion_limit}
 
 
-async def ejecutar_turno(grafo: Grafo, thread_id: str, texto: str, recursion_limit: int) -> str:
-    """Envía un mensaje del usuario y devuelve la respuesta final del agente."""
+async def ejecutar_turno(
+    grafo: Grafo,
+    thread_id: str,
+    texto: str,
+    recursion_limit: int,
+    avisar: Callable[[AnyMessage], None] | None = None,
+) -> str:
+    """Envía un mensaje del usuario y devuelve la respuesta final del agente.
+
+    `avisar` recibe cada mensaje nuevo (llamadas y resultados) a medida que ocurre.
+    """
     config = configuracion_hilo(thread_id, recursion_limit)
     # Un error o un Ctrl+C anterior pueden haber dejado una llamada sin responder.
     await _cerrar_pendientes(grafo, config, "El turno anterior se interrumpió.")
+    entrada = {"messages": [_mensaje_usuario(texto)]}
+    mensajes: list[AnyMessage] = []
+    vistos: int | None = None
     try:
-        estado = await grafo.ainvoke({"messages": [_mensaje_usuario(texto)]}, config)
+        async for estado in grafo.astream(entrada, config, stream_mode="values"):
+            mensajes = estado["messages"]
+            if vistos is not None and avisar:
+                for mensaje in mensajes[vistos:]:
+                    avisar(mensaje)
+            vistos = len(mensajes)
     except GraphRecursionError:
         return await _cerrar_por_limite(grafo, config)
-    return str(estado["messages"][-1].text)
+    return str(mensajes[-1].text)
 
 
 def _mensaje_usuario(texto: str) -> HumanMessage:
