@@ -14,6 +14,8 @@ def configuracion_hilo(thread_id: str, recursion_limit: int) -> RunnableConfig:
 async def ejecutar_turno(grafo: Grafo, thread_id: str, texto: str, recursion_limit: int) -> str:
     """Envía un mensaje del usuario y devuelve la respuesta final del agente."""
     config = configuracion_hilo(thread_id, recursion_limit)
+    # Un error o un Ctrl+C anterior pueden haber dejado una llamada sin responder.
+    await _cerrar_pendientes(grafo, config, "El turno anterior se interrumpió.")
     try:
         estado = await grafo.ainvoke({"messages": [HumanMessage(texto)]}, config)
     except GraphRecursionError:
@@ -21,22 +23,30 @@ async def ejecutar_turno(grafo: Grafo, thread_id: str, texto: str, recursion_lim
     return str(estado["messages"][-1].text)
 
 
-async def _cerrar_por_limite(grafo: Grafo, config: RunnableConfig) -> str:
-    """Deja el hilo en un estado válido tras llegar al límite de pasos.
+async def _cerrar_pendientes(grafo: Grafo, config: RunnableConfig, texto: str) -> bool:
+    """Si el hilo terminó en llamadas sin resultado, las cancela y cierra el turno.
 
-    Una llamada a herramienta sin respuesta haría fallar el siguiente turno, así que
-    se responde como cancelada antes de agregar el mensaje final.
+    La API del modelo rechaza un historial con llamadas a herramientas sin respuesta.
     """
-    estado = (await grafo.aget_state(config)).values
-    ultimo = estado["messages"][-1]
+    mensajes = (await grafo.aget_state(config)).values.get("messages", [])
+    llamadas = getattr(mensajes[-1], "tool_calls", []) if mensajes else []
+    if not llamadas:
+        return False
     cancelaciones = [
-        ToolMessage(content="Cancelada: se alcanzó el límite de pasos.", tool_call_id=c["id"])
-        for c in getattr(ultimo, "tool_calls", [])
+        ToolMessage(content=f"Cancelada. {texto}", tool_call_id=c["id"]) for c in llamadas
     ]
-    texto = "Detuve el proceso al llegar al límite de pasos del grafo."
-    if mejor_cv := estado.get("mejor_cv"):
-        texto += f"\n\nMejor versión hasta ahora (nota {estado.get('mejor_nota')}):\n\n{mejor_cv}"
     await grafo.aupdate_state(
         config, {"messages": [*cancelaciones, AIMessage(content=texto)]}, as_node="agente"
     )
+    return True
+
+
+async def _cerrar_por_limite(grafo: Grafo, config: RunnableConfig) -> str:
+    """Responde con la mejor versión y deja el hilo en un estado válido."""
+    estado = (await grafo.aget_state(config)).values
+    texto = "Detuve el proceso al llegar al límite de pasos del grafo."
+    if mejor_cv := estado.get("mejor_cv"):
+        texto += f"\n\nMejor versión hasta ahora (nota {estado.get('mejor_nota')}):\n\n{mejor_cv}"
+    if not await _cerrar_pendientes(grafo, config, texto):
+        await grafo.aupdate_state(config, {"messages": [AIMessage(content=texto)]}, as_node="agente")
     return texto

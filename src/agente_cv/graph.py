@@ -30,6 +30,14 @@ def crear_modelo(config: Configuracion) -> BaseChatModel:
     )
 
 
+def describir_error(error: Exception) -> str:
+    """Convierte cualquier fallo de una herramienta en una observación para el modelo."""
+    return (
+        f"La herramienta falló ({type(error).__name__}). "
+        "Corrige los argumentos y reintenta una vez; si persiste, avisa al usuario."
+    )
+
+
 def construir_grafo(
     config: Configuracion,
     checkpointer: BaseCheckpointSaver[Any],
@@ -53,7 +61,7 @@ def construir_grafo(
 
     grafo = StateGraph(EstadoAgente)
     grafo.add_node("agente", agente)
-    grafo.add_node("tools", ToolNode(herramientas))
+    grafo.add_node("tools", ToolNode(herramientas, handle_tool_errors=describir_error))
     grafo.add_edge(START, "agente")
     grafo.add_conditional_edges("agente", tools_condition)
     grafo.add_edge("tools", "agente")

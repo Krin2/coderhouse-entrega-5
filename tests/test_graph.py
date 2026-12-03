@@ -1,7 +1,9 @@
+import asyncio
 from pathlib import Path
 
+import pytest
 from conftest import EvaluadorFalso, evaluar, llamada, modelo_con_guion, preparar
-from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
@@ -9,8 +11,15 @@ from agente_cv.config import Configuracion
 from agente_cv.graph import construir_grafo
 from agente_cv.memory import recortar_historial
 from agente_cv.runner import configuracion_hilo, ejecutar_turno
+from agente_cv.schemas import Evaluacion, RequisitosPuesto
 
 CONFIG = Configuracion()
+
+
+def llamadas_respondidas(mensajes: list[BaseMessage]) -> bool:
+    pedidas = {c["id"] for m in mensajes if isinstance(m, AIMessage) for c in m.tool_calls}
+    respondidas = {m.tool_call_id for m in mensajes if isinstance(m, ToolMessage)}
+    return bool(pedidas) and pedidas == respondidas
 
 
 async def test_peor_ciclo_entra_en_recursion_limit_10(texto_cv: str) -> None:
@@ -58,10 +67,7 @@ async def test_limite_de_pasos_deja_el_hilo_utilizable(texto_cv: str) -> None:
     assert "límite de pasos" in respuesta
     assert await ejecutar_turno(grafo, "a", "¿seguís ahí?", 10) == "sigo vivo"
 
-    mensajes = modelo.recibidos[-1]
-    pedidas = {c["id"] for m in mensajes if isinstance(m, AIMessage) for c in m.tool_calls}
-    respondidas = {m.tool_call_id for m in mensajes if isinstance(m, ToolMessage)}
-    assert pedidas == respondidas
+    assert llamadas_respondidas(modelo.recibidos[-1])
 
 
 async def test_memoria_persiste_al_reabrir_y_se_aisla_por_hilo(
@@ -83,6 +89,42 @@ async def test_memoria_persiste_al_reabrir_y_se_aisla_por_hilo(
 
         await ejecutar_turno(grafo, "hilo-2", "hola", 10)
         assert len(modelo.recibidos[-1]) == 2
+
+
+async def test_hilo_interrumpido_a_mitad_de_herramienta_se_recupera(texto_cv: str) -> None:
+    evaluando = asyncio.Event()
+
+    class EvaluadorColgado(EvaluadorFalso):
+        async def evaluar(
+            self, texto_original: str, cv_ats: str, puesto: RequisitosPuesto
+        ) -> Evaluacion:
+            evaluando.set()
+            return await asyncio.Future()
+
+    modelo = modelo_con_guion(preparar(1), evaluar(2), AIMessage("sigo vivo"))
+    grafo = construir_grafo(CONFIG, InMemorySaver(), modelo, EvaluadorColgado())
+
+    turno = asyncio.create_task(ejecutar_turno(grafo, "a", texto_cv, 10))
+    await asyncio.wait_for(evaluando.wait(), 5)
+    turno.cancel()  # es lo que hace asyncio ante Ctrl+C
+    with pytest.raises(asyncio.CancelledError):
+        await turno
+    assert await ejecutar_turno(grafo, "a", "¿seguís ahí?", 10) == "sigo vivo"
+    assert llamadas_respondidas(modelo.recibidos[-1])
+
+
+async def test_excepcion_en_herramienta_vuelve_al_modelo(
+    monkeypatch: pytest.MonkeyPatch, texto_cv: str
+) -> None:
+    async def base_caida(nombre: str) -> None:
+        raise OSError("sin disco")
+
+    monkeypatch.setattr("agente_cv.tools.buscar_puesto", base_caida)
+    modelo = modelo_con_guion(preparar(1), AIMessage("No pude consultar la base"))
+    grafo = construir_grafo(CONFIG, InMemorySaver(), modelo, EvaluadorFalso())
+
+    assert await ejecutar_turno(grafo, "a", texto_cv, 10) == "No pude consultar la base"
+    assert "OSError" in modelo.recibidos[-1][-1].content
 
 
 def test_recorte_conserva_cv_y_turno_actual() -> None:
