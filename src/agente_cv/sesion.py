@@ -25,10 +25,10 @@ def componer_mensaje(mensaje: str | None, cv: Path | None) -> str:
     return "\n\n".join(p.strip() for p in partes if p.strip())
 
 
-def validar_destino(destino: Path, protegidos: set[Path]) -> None:
-    """Evita sobrescribir archivos que no son una salida de texto."""
-    if destino.suffix.lower() != EXTENSION:
-        raise ArchivoInvalido(f"El archivo de salida debe terminar en {EXTENSION}.")
+def validar_destino(destino: Path, protegidos: set[Path], extension: str = EXTENSION) -> None:
+    """Evita sobrescribir el CV de entrada o escribir con una extensión inesperada."""
+    if destino.suffix.lower() != extension:
+        raise ArchivoInvalido(f"El archivo '{destino.name}' debe terminar en {extension}.")
     if destino.resolve() in protegidos:
         raise ArchivoInvalido(f"'{destino}' es el CV de entrada; elige otro nombre.")
 
@@ -51,10 +51,15 @@ class Sesion:
         self.traza = traza
         self.salida = salida
         self.cv_pendiente: str = ""
+        self.fallo_escritura = False
         self.protegidos: set[Path] = {cv_inicial.resolve()} if cv_inicial else set()
 
     async def enviar(self, texto: str) -> bool:
-        """Envía un mensaje mostrando el progreso. Devuelve `False` si falló."""
+        """Envía un mensaje mostrando el progreso.
+
+        Devuelve `False` si el agente no llegó a responder. Los fallos al escribir
+        archivos se informan y quedan anotados en `fallo_escritura`.
+        """
         try:
             with self.ui.trabajando():
                 respuesta = await ejecutar_turno(
@@ -67,16 +72,25 @@ class Sesion:
         except openai.OpenAIError as error:
             self.ui.error(explicar_error_api(error))
             return False
+        self.cv_pendiente = ""  # ya forma parte del hilo: no se debe reenviar
         self.ui.respuesta(respuesta)
+        await self._escribir_archivos()
+        return True
+
+    async def _escribir_archivos(self) -> None:
+        self.fallo_escritura = False
         try:
             if self.traza:
+                validar_destino(self.traza, self.protegidos, ".json")
                 await exportar_traza(self.grafo, self.thread_id, self.config, self.traza)
             if self.salida:
                 await self.guardar(self.salida)
+        except ArchivoInvalido as error:
+            self.fallo_escritura = True
+            self.ui.error(str(error))
         except OSError as error:
+            self.fallo_escritura = True
             self.ui.error(f"No se pudo escribir el archivo: {error.strerror}.")
-            return False
-        return True
 
     async def guardar(self, destino: Path | None = None) -> None:
         """Escribe el mejor CV evaluado del hilo."""
@@ -100,9 +114,7 @@ class Sesion:
         if linea.lower() in SALIR:
             return False
         if not linea.startswith("/"):
-            texto = "\n\n".join(p for p in (linea, self.cv_pendiente) if p)
-            if await self.enviar(texto):
-                self.cv_pendiente = ""
+            await self.enviar("\n\n".join(p for p in (linea, self.cv_pendiente) if p))
             return True
         comando, _, argumento = linea.partition(" ")
         argumento = argumento.strip().strip("\"'")
@@ -124,6 +136,10 @@ class Sesion:
                 if not argumento:
                     raise ArchivoInvalido("Indica la ruta: /cv ejemplos\\cv_completo.txt")
                 ruta = Path(argumento)
+                if self.salida and ruta.resolve() == self.salida.resolve():
+                    raise ArchivoInvalido(
+                        f"'{ruta.name}' es el archivo de --salida y se sobrescribiría."
+                    )
                 self.cv_pendiente = leer_cv(ruta).strip()
                 self.protegidos.add(ruta.resolve())
                 self.ui.info(f"{ruta.name} adjuntado. Escribe tu mensaje, por ejemplo el puesto.")

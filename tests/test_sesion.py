@@ -97,3 +97,37 @@ def test_sin_clave_termina_con_mensaje_claro(
         main(["--mensaje", "hola"])
     assert salida.value.code == 2
     assert "Falta OPENAI_API_KEY" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("destino", ["cv.txt", "traza.py"])
+def test_traza_no_puede_pisar_el_cv_ni_usar_otra_extension(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, destino: str
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "cv.txt").write_text("mi cv", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        main(["--cv", "cv.txt", "--traza", destino])
+    assert (tmp_path / "cv.txt").read_text(encoding="utf-8") == "mi cv"
+
+
+async def test_adjuntar_el_archivo_de_salida_se_rechaza(tmp_path: Path) -> None:
+    destino = tmp_path / "cv.txt"
+    destino.write_text("datos", encoding="utf-8")
+    sesion, consola = crear_sesion(modelo_con_guion())
+    sesion.salida = destino
+    assert await sesion.atender(f"/cv {destino}")
+    assert sesion.cv_pendiente == ""
+    assert "se sobrescribiría" in consola.export_text()
+
+
+async def test_fallo_al_escribir_no_reenvia_el_cv(tmp_path: Path) -> None:
+    cv = tmp_path / "cv.txt"
+    cv.write_text("datos", encoding="utf-8")
+    (tmp_path / "carpeta.json").mkdir()
+    sesion, consola = crear_sesion(modelo_con_guion(AIMessage("a")))
+    sesion.traza = tmp_path / "carpeta.json"
+
+    await sesion.atender(f"/cv {cv}")
+    await sesion.atender("hola")
+    assert (sesion.cv_pendiente, sesion.fallo_escritura) == ("", True)
+    assert "No se pudo escribir" in consola.export_text()

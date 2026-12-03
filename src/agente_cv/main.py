@@ -51,7 +51,7 @@ async def conversar(args: argparse.Namespace, inicial: str, config: Configuracio
         ui.bienvenida(thread_id)
         correcto = True
         if inicial:
-            correcto = await sesion.enviar(inicial)
+            correcto = await sesion.enviar(inicial) and not sesion.fallo_escritura
         if args.mensaje:
             return correcto
         while True:
@@ -71,8 +71,11 @@ def main(argv: list[str] | None = None) -> None:
     # Todo lo que se puede comprobar se valida antes de abrir la base o llamar a la API.
     try:
         inicial = componer_mensaje(args.mensaje, args.cv)
+        protegidos = {args.cv.resolve()} if args.cv else set()
         if args.salida:
-            validar_destino(args.salida, {args.cv.resolve()} if args.cv else set())
+            validar_destino(args.salida, protegidos)
+        if args.traza:
+            validar_destino(args.traza, protegidos, ".json")
     except ArchivoInvalido as error:
         terminar_con_error(str(error))
     try:
