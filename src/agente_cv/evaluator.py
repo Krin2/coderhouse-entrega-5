@@ -36,6 +36,9 @@ redaccion (0 a 2):
   0 = con errores o poco profesional.
 datos_inventados: experiencia, cifras, cargos, estudios o habilidades del CV ATS que no
   se desprenden del texto original. Reformular o resumir no es inventar.
+  El texto original puede incluir preguntas del asistente como contexto: solo cuenta lo
+  que responde la persona. Si responde que sí, confirma lo preguntado; lo que niega, no
+  responde o solo aparece en la pregunta cuenta como inventado.
 mejoras: como máximo 3, de una frase, sin proponer inventar información."""
 
 PROMPT = ChatPromptTemplate.from_messages(
