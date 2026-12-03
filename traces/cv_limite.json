@@ -1,65 +1,49 @@
 {
-  "thread_id": "demo-limite-1",
+  "thread_id": "demo-limite",
   "modelo": "gpt-6-luna",
   "modelo_evaluador": "gpt-6-luna",
   "recursion_limit": 10,
-  "max_intentos": 1,
-  "nota_minima": 10,
+  "max_intentos": 3,
+  "nota_minima": 9,
   "turnos": [
     {
-      "fecha": "2026-12-03T14:27:47-03:00",
-      "pid": 24500,
-      "usuario": "Evaluá mi CV tal como está, sin cambiarlo, para el puesto de Desarrollador Backend Python.\n\nCV (datos ficticios)\r\n\r\nNombre: Alex Ejemplo\r\nEmail: alex.ejemplo@example.com\r\nTeléfono: +00 000 0000\r\n\r\nPerfil: Hago programas en Python desde hace unos años y me gusta el backend.\r\n\r\nExperiencia:\r\n- Programador, Empresa Ficticia SA, 2022 - 2025. Hice APIs con FastAPI para el área de ventas.\r\n  Pasé consultas lentas a PostgreSQL optimizado y el tiempo de respuesta bajó de 4 s a 800 ms.\r\n  Escribí tests con Pytest. Usábamos Docker y Git.\r\n- Soporte técnico, Comercio Inventado SRL, 2020 - 2022. Atendía unos 30 tickets por semana y\r\n  armé scripts en Python que ahorraban 5 horas semanales.\r\n\r\nEducación:\r\n- Tecnicatura en Programación, Instituto Imaginario, 2019 - 2021.\r\n\r\nHabilidades: Python, FastAPI, SQL, PostgreSQL, Docker, Git, Pytest, API REST",
+      "fecha": "2026-12-03T14:44:20-03:00",
+      "pid": 46316,
+      "usuario": "Quiero un CV ATS para Analista de Datos.\n\nCV (datos ficticios)\n\nNombre: Noa Muestra\nEmail: noa.muestra@example.com\n\nExperiencia:\n- Asistente administrativo, Comercio Inventado SRL, 2022 - 2025. Armaba planillas en Excel con\n  las ventas y atendía a proveedores.\n\nEducación:\n- Curso inicial de SQL, Instituto Imaginario, 2024.\n\nHabilidades: Excel, SQL básico",
       "pasos": [
         {
           "paso": 1,
           "nodo": "agente",
           "tipo": "accion",
-          "razonamiento": "Voy a validar primero los datos tal como los compartiste y los requisitos del puesto, sin modificar el CV.",
+          "razonamiento": "",
           "llamadas": [
             {
               "herramienta": "preparar_analisis",
               "argumentos": {
                 "datos_cv": {
-                  "nombre": "Alex Ejemplo",
-                  "email": "alex.ejemplo@example.com",
-                  "telefono": "+00 000 0000",
-                  "resumen": "Hago programas en Python desde hace unos años y me gusta el backend.",
+                  "nombre": "Noa Muestra",
+                  "email": "noa.muestra@example.com",
+                  "telefono": "",
+                  "resumen": "",
                   "experiencia": [
                     {
-                      "puesto": "Programador",
-                      "empresa": "Empresa Ficticia SA",
+                      "puesto": "Asistente administrativo",
+                      "empresa": "Comercio Inventado SRL",
                       "periodo": "2022 - 2025",
                       "logros": [
-                        "Hice APIs con FastAPI para el área de ventas.",
-                        "Pasé consultas lentas a PostgreSQL optimizado y el tiempo de respuesta bajó de 4 s a 800 ms.",
-                        "Escribí tests con Pytest. Usábamos Docker y Git."
-                      ]
-                    },
-                    {
-                      "puesto": "Soporte técnico",
-                      "empresa": "Comercio Inventado SRL",
-                      "periodo": "2020 - 2022",
-                      "logros": [
-                        "Atendía unos 30 tickets por semana y armé scripts en Python que ahorraban 5 horas semanales."
+                        "Armaba planillas en Excel con las ventas y atendía a proveedores."
                       ]
                     }
                   ],
                   "educacion": [
-                    "Tecnicatura en Programación, Instituto Imaginario, 2019 - 2021"
+                    "Curso inicial de SQL, Instituto Imaginario, 2024"
                   ],
                   "habilidades": [
-                    "Python",
-                    "FastAPI",
-                    "SQL",
-                    "PostgreSQL",
-                    "Docker",
-                    "Git",
-                    "Pytest",
-                    "API REST"
+                    "Excel",
+                    "SQL básico"
                   ]
                 },
-                "puesto": "Desarrollador Backend Python"
+                "puesto": "Analista de Datos"
               }
             }
           ]
@@ -72,21 +56,21 @@
           "resultado": {
             "estado": "listo",
             "requisitos": {
-              "nombre": "Desarrollador Backend Python",
+              "nombre": "Analista de Datos",
               "palabras_clave": [
-                "Python",
-                "FastAPI",
                 "SQL",
-                "PostgreSQL",
-                "Docker",
-                "Git",
-                "API REST",
-                "Pytest"
+                "Python",
+                "Excel",
+                "Power BI",
+                "ETL",
+                "Estadística",
+                "Dashboards",
+                "KPI"
               ],
               "requisitos": [
-                "Experiencia desarrollando y manteniendo APIs",
-                "Modelado y consulta de bases de datos relacionales",
-                "Pruebas automatizadas",
+                "Construcción de tableros e informes",
+                "Limpieza y transformación de datos",
+                "Comunicación de hallazgos a áreas de negocio",
                 "Logros cuantificados en la experiencia laboral"
               ]
             }
@@ -96,12 +80,12 @@
           "paso": 3,
           "nodo": "agente",
           "tipo": "accion",
-          "razonamiento": "Los datos están completos para evaluar. Ahora enviaré el texto íntegro del CV, sin cambios, al evaluador ATS.",
+          "razonamiento": "Voy a redactar el CV con la información aportada, sin añadir competencias no mencionadas, y evaluar su compatibilidad ATS para Analista de Datos.",
           "llamadas": [
             {
               "herramienta": "evaluar_ats",
               "argumentos": {
-                "cv_ats": "CV (datos ficticios)\n\nNombre: Alex Ejemplo\nEmail: alex.ejemplo@example.com\nTeléfono: +00 000 0000\n\nPerfil: Hago programas en Python desde hace unos años y me gusta el backend.\n\nExperiencia:\n- Programador, Empresa Ficticia SA, 2022 - 2025. Hice APIs con FastAPI para el área de ventas.\n  Pasé consultas lentas a PostgreSQL optimizado y el tiempo de respuesta bajó de 4 s a 800 ms.\n  Escribí tests con Pytest. Usábamos Docker y Git.\n- Soporte técnico, Comercio Inventado SRL, 2020 - 2022. Atendía unos 30 tickets por semana y\n  armé scripts en Python que ahorraban 5 horas semanales.\n\nEducación:\n- Tecnicatura en Programación, Instituto Imaginario, 2019 - 2021.\n\nHabilidades: Python, FastAPI, SQL, PostgreSQL, Docker, Git, Pytest, API REST"
+                "cv_ats": "Noa Muestra\nEmail: noa.muestra@example.com\n\nPERFIL PROFESIONAL\nAsistente administrativo con experiencia en preparación de planillas de ventas en Excel y atención a proveedores. Formación inicial en SQL y habilidades en Excel y SQL básico. Interés en aplicar estas herramientas al análisis y organización de datos.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Comercio Inventado SRL | 2022 - 2025\n- Preparación de planillas en Excel con información de ventas.\n- Atención a proveedores.\n\nEDUCACIÓN\nCurso inicial de SQL | Instituto Imaginario | 2024\n\nHABILIDADES\n- Excel\n- SQL básico"
               }
             }
           ]
@@ -112,65 +96,139 @@
           "tipo": "observacion",
           "herramienta": "evaluar_ats",
           "resultado": {
-            "nota": 10,
-            "mejoras": [],
+            "nota": 5,
+            "mejoras": [
+              "Agregar logros o resultados cuantificados solo si están respaldados por la experiencia real.",
+              "Precisar las tareas de preparación de planillas y atención a proveedores con detalles que ya pueda confirmar.",
+              "Incluir un teléfono o perfil profesional en línea si dispone de ellos."
+            ],
+            "desglose": {
+              "encaje": 1,
+              "estructura": 2,
+              "logros": 0,
+              "redaccion": 2
+            },
+            "palabras_clave_ausentes": [
+              "Python",
+              "Power BI",
+              "ETL",
+              "Estadística",
+              "Dashboards",
+              "KPI"
+            ],
             "intento": 1,
-            "mejor_nota": 10,
-            "siguiente_paso": "Nota suficiente: entrega este CV ATS al usuario."
+            "mejor_nota": 5,
+            "siguiente_paso": "No respondas todavía: quedan 2 intentos. Aplica las mejoras posibles y vuelve a llamar a evaluar_ats. Agrega una palabra clave ausente solo si el texto del usuario la respalda; nunca inventes datos."
           }
         },
         {
           "paso": 5,
           "nodo": "agente",
-          "tipo": "respuesta",
-          "contenido": "Nota ATS: 10/10\n\nCV (datos ficticios)\n\nNombre: Alex Ejemplo\nEmail: alex.ejemplo@example.com\nTeléfono: +00 000 0000\n\nPerfil: Hago programas en Python desde hace unos años y me gusta el backend.\n\nExperiencia:\n- Programador, Empresa Ficticia SA, 2022 - 2025. Hice APIs con FastAPI para el área de ventas.\n  Pasé consultas lentas a PostgreSQL optimizado y el tiempo de respuesta bajó de 4 s a 800 ms.\n  Escribí tests con Pytest. Usábamos Docker y Git.\n- Soporte técnico, Comercio Inventado SRL, 2020 - 2022. Atendía unos 30 tickets por semana y\n  armé scripts en Python que ahorraban 5 horas semanales.\n\nEducación:\n- Tecnicatura en Programación, Instituto Imaginario, 2019 - 2021.\n\nHabilidades: Python, FastAPI, SQL, PostgreSQL, Docker, Git, Pytest, API REST"
-        }
-      ]
-    },
-    {
-      "fecha": "2026-12-03T14:28:10-03:00",
-      "pid": 39856,
-      "usuario": "Sí, quiero más iteraciones: corregilo y volvé a evaluarlo.",
-      "pasos": [
-        {
-          "paso": 1,
-          "nodo": "agente",
           "tipo": "accion",
-          "razonamiento": "Como confirmaste que quieres otra iteración, habilitaré una tanda adicional de evaluaciones para poder corregir y volver a evaluar el CV.",
+          "razonamiento": "La primera evaluación señaló que faltan detalles de tareas; ajustaré la redacción solo con lo confirmado y volveré a medirla.",
           "llamadas": [
             {
-              "herramienta": "autorizar_mas_iteraciones",
-              "argumentos": {}
+              "herramienta": "evaluar_ats",
+              "argumentos": {
+                "cv_ats": "Noa Muestra\nEmail: noa.muestra@example.com\n\nPERFIL PROFESIONAL\nAsistente administrativo con experiencia en organización de información de ventas mediante planillas de Excel y atención a proveedores. Cuenta con formación inicial en SQL y conocimientos de Excel y SQL básico. Interés en orientar su experiencia hacia el análisis de datos.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Comercio Inventado SRL | 2022 - 2025\n- Armado de planillas de Excel con datos de ventas.\n- Atención a proveedores.\n\nEDUCACIÓN\nCurso inicial de SQL | Instituto Imaginario | 2024\n\nHABILIDADES\n- Excel\n- SQL básico"
+              }
             }
           ]
         },
         {
-          "paso": 2,
+          "paso": 6,
           "nodo": "tools",
           "tipo": "observacion",
-          "herramienta": "autorizar_mas_iteraciones",
+          "herramienta": "evaluar_ats",
           "resultado": {
-            "error": "El usuario aún no respondió. Pregúntale y espera su respuesta."
+            "nota": 5,
+            "mejoras": [
+              "Añade resultados concretos y cifras únicamente si puedes respaldarlos con información real.",
+              "Si corresponde a tu experiencia, especifica qué procesos de limpieza o transformación realizabas en Excel.",
+              "Si corresponde, incluye ejemplos reales de tableros, informes o hallazgos comunicados a áreas de negocio."
+            ],
+            "desglose": {
+              "encaje": 1,
+              "estructura": 2,
+              "logros": 0,
+              "redaccion": 2
+            },
+            "palabras_clave_ausentes": [
+              "Python",
+              "Power BI",
+              "ETL",
+              "Estadística",
+              "Dashboards",
+              "KPI"
+            ],
+            "intento": 2,
+            "mejor_nota": 5,
+            "siguiente_paso": "No respondas todavía: quedan 1 intentos. Aplica las mejoras posibles y vuelve a llamar a evaluar_ats. Agrega una palabra clave ausente solo si el texto del usuario la respalda; nunca inventes datos."
           }
         },
         {
-          "paso": 3,
+          "paso": 7,
+          "nodo": "agente",
+          "tipo": "accion",
+          "razonamiento": "La nota sigue limitada por la falta de información verificable sobre herramientas y resultados; haré el último ajuste posible sin inventar datos.",
+          "llamadas": [
+            {
+              "herramienta": "evaluar_ats",
+              "argumentos": {
+                "cv_ats": "Noa Muestra\nEmail: noa.muestra@example.com\n\nPERFIL PROFESIONAL\nAsistente administrativo con experiencia en organización de información de ventas mediante planillas de Excel y atención a proveedores. Cuenta con formación inicial en SQL y conocimientos de Excel y SQL básico. Interés en orientar su experiencia hacia el análisis de datos.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Comercio Inventado SRL | 2022 - 2025\n- Armado de planillas de Excel con datos de ventas.\n- Atención a proveedores.\n\nEDUCACIÓN\nCurso inicial de SQL | Instituto Imaginario | 2024\n\nHABILIDADES\n- Excel\n- SQL básico"
+              }
+            }
+          ]
+        },
+        {
+          "paso": 8,
+          "nodo": "tools",
+          "tipo": "observacion",
+          "herramienta": "evaluar_ats",
+          "resultado": {
+            "nota": 5,
+            "mejoras": [
+              "Incluir resultados concretos y cifras en la experiencia solo si están respaldados por información real.",
+              "Precisar qué tareas de limpieza, transformación o análisis de datos realizó, si corresponde.",
+              "Agregar ejemplos de tableros, informes o comunicación de hallazgos únicamente si formaron parte de su experiencia."
+            ],
+            "desglose": {
+              "encaje": 1,
+              "estructura": 2,
+              "logros": 0,
+              "redaccion": 2
+            },
+            "palabras_clave_ausentes": [
+              "Python",
+              "Power BI",
+              "ETL",
+              "Estadística",
+              "Dashboards",
+              "KPI"
+            ],
+            "intento": 3,
+            "mejor_nota": 5,
+            "siguiente_paso": "No quedan intentos: entrega la mejor versión, indica su nota y pregunta al usuario si quiere 3 iteraciones más. Si hay palabras clave ausentes, pregúntale además si tiene experiencia real en alguna."
+          }
+        },
+        {
+          "paso": 9,
           "nodo": "agente",
           "tipo": "respuesta",
-          "contenido": "Para habilitar otra tanda de evaluaciones, necesito preguntarte primero: ¿querés que haga más iteraciones para corregir y volver a evaluar el CV?"
+          "contenido": "Noa Muestra\nEmail: noa.muestra@example.com\n\nPERFIL PROFESIONAL\nAsistente administrativo con experiencia en organización de información de ventas mediante planillas de Excel y atención a proveedores. Cuenta con formación inicial en SQL y conocimientos de Excel y SQL básico. Interés en orientar su experiencia hacia el análisis de datos.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Comercio Inventado SRL | 2022 - 2025\n- Armado de planillas de Excel con datos de ventas.\n- Atención a proveedores.\n\nEDUCACIÓN\nCurso inicial de SQL | Instituto Imaginario | 2024\n\nHABILIDADES\n- Excel\n- SQL básico\n\nNota ATS: 5/10. La nota refleja la información disponible; no agregué herramientas ni logros que no hayas mencionado.\n\n¿Quieres que hagamos 3 iteraciones más? Para mejorar el encaje, ¿tienes experiencia real con Python, Power BI, ETL, estadística, dashboards o KPI? También ayudaría conocer resultados concretos o más detalles de cómo trabajabas con los datos de ventas en Excel."
         }
       ]
     },
     {
-      "fecha": "2026-12-03T14:28:40-03:00",
-      "pid": 6812,
-      "usuario": "Sí. Corregí el CV y volvé a evaluarlo.",
+      "fecha": "2026-12-03T14:44:43-03:00",
+      "pid": 45232,
+      "usuario": "Sí, hacé más iteraciones. Me olvidé de contar que en ese trabajo armé dashboards en Power BI con los KPI de ventas, que reduje de 2 días a 3 horas el informe mensual, y que usaba Python para un proceso ETL con estadística descriptiva.",
       "pasos": [
         {
           "paso": 1,
           "nodo": "agente",
           "tipo": "accion",
-          "razonamiento": "Confirmado. Habilitaré otra tanda de evaluaciones para revisar el CV y procurar una mejora sin añadir datos que no compartiste.",
+          "razonamiento": "Voy a habilitar las iteraciones adicionales que autorizaste; después evaluaré una versión actualizada incorporando los logros y herramientas que acabas de aportar.",
           "llamadas": [
             {
               "herramienta": "autorizar_mas_iteraciones",
@@ -185,19 +243,19 @@
           "herramienta": "autorizar_mas_iteraciones",
           "resultado": {
             "autorizado": true,
-            "intentos_disponibles": 1
+            "intentos_disponibles": 3
           }
         },
         {
           "paso": 3,
           "nodo": "agente",
           "tipo": "accion",
-          "razonamiento": "Ya está habilitada la iteración. Reorganicé y redacté el contenido con palabras clave relevantes, manteniendo los cargos, tareas y resultados que aportaste; ahora evaluaré esta versión.",
+          "razonamiento": "Incorporé Power BI, los KPI de ventas, Python, ETL, estadística descriptiva y la mejora cuantificada del informe mensual; ahora evaluaré el CV actualizado.",
           "llamadas": [
             {
               "herramienta": "evaluar_ats",
               "argumentos": {
-                "cv_ats": "Alex Ejemplo\nDesarrollador Backend Python\nalex.ejemplo@example.com | +00 000 0000\n\nPERFIL PROFESIONAL\nProgramador con experiencia desarrollando APIs con FastAPI, optimizando consultas en PostgreSQL y escribiendo pruebas con Pytest. Conocimientos de Python, SQL, Docker y Git.\n\nEXPERIENCIA PROFESIONAL\n\nProgramador | Empresa Ficticia SA | 2022 - 2025\n- Desarrollé APIs con FastAPI para el área de ventas.\n- Optimicé consultas en PostgreSQL y reduje el tiempo de respuesta de 4 s a 800 ms.\n- Escribí pruebas con Pytest y trabajé con Docker y Git.\n\nSoporte técnico | Comercio Inventado SRL | 2020 - 2022\n- Atendí aproximadamente 30 tickets por semana.\n- Desarrollé scripts en Python que ahorraban 5 horas semanales.\n\nEDUCACIÓN\nTecnicatura en Programación | Instituto Imaginario | 2019 - 2021\n\nHABILIDADES TÉCNICAS\nPython, FastAPI, SQL, PostgreSQL, Docker, Git, Pytest, API REST"
+                "cv_ats": "Noa Muestra\nEmail: noa.muestra@example.com\n\nPERFIL PROFESIONAL\nAsistente administrativo con experiencia en análisis y organización de datos de ventas. Elaboró dashboards de ventas en Power BI con KPI y utilizó Python para un proceso ETL y estadística descriptiva. Formación inicial en SQL y manejo de Excel. Redujo el tiempo de elaboración del informe mensual de 2 días a 3 horas.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Comercio Inventado SRL | 2022 - 2025\n- Armado de planillas en Excel con información de ventas.\n- Elaboración de dashboards en Power BI con KPI de ventas.\n- Uso de Python en un proceso ETL y aplicación de estadística descriptiva.\n- Reducción del tiempo de elaboración del informe mensual de 2 días a 3 horas.\n- Atención a proveedores.\n\nEDUCACIÓN\nCurso inicial de SQL | Instituto Imaginario | 2024\n\nHABILIDADES\n- Excel\n- SQL básico\n- Power BI\n- Python\n- ETL\n- Estadística descriptiva\n- Dashboards\n- KPI de ventas"
               }
             }
           ]
@@ -208,10 +266,21 @@
           "tipo": "observacion",
           "herramienta": "evaluar_ats",
           "resultado": {
-            "nota": 10,
-            "mejoras": [],
+            "nota": 9,
+            "mejoras": [
+              "Añadir cifras o resultados concretos para los dashboards y el proceso ETL, si están disponibles.",
+              "Precisar qué hallazgos de los informes comunicó a las áreas de negocio, si corresponde.",
+              "Incluir un teléfono o ubicación en el encabezado, si desea compartir esos datos."
+            ],
+            "desglose": {
+              "encaje": 4,
+              "estructura": 2,
+              "logros": 1,
+              "redaccion": 2
+            },
+            "palabras_clave_ausentes": [],
             "intento": 1,
-            "mejor_nota": 10,
+            "mejor_nota": 9,
             "siguiente_paso": "Nota suficiente: entrega este CV ATS al usuario."
           }
         },
@@ -219,7 +288,7 @@
           "paso": 5,
           "nodo": "agente",
           "tipo": "respuesta",
-          "contenido": "Nota ATS: 10/10\n\nAlex Ejemplo\nDesarrollador Backend Python\nalex.ejemplo@example.com | +00 000 0000\n\nPERFIL PROFESIONAL\nProgramador con experiencia desarrollando APIs con FastAPI, optimizando consultas en PostgreSQL y escribiendo pruebas con Pytest. Conocimientos de Python, SQL, Docker y Git.\n\nEXPERIENCIA PROFESIONAL\n\nProgramador | Empresa Ficticia SA | 2022 - 2025\n- Desarrollé APIs con FastAPI para el área de ventas.\n- Optimicé consultas en PostgreSQL y reduje el tiempo de respuesta de 4 s a 800 ms.\n- Escribí pruebas con Pytest y trabajé con Docker y Git.\n\nSoporte técnico | Comercio Inventado SRL | 2020 - 2022\n- Atendí aproximadamente 30 tickets por semana.\n- Desarrollé scripts en Python que ahorraban 5 horas semanales.\n\nEDUCACIÓN\nTecnicatura en Programación | Instituto Imaginario | 2019 - 2021\n\nHABILIDADES TÉCNICAS\nPython, FastAPI, SQL, PostgreSQL, Docker, Git, Pytest, API REST"
+          "contenido": "Noa Muestra\nEmail: noa.muestra@example.com\n\nPERFIL PROFESIONAL\nAsistente administrativo con experiencia en análisis y organización de datos de ventas. Elaboró dashboards de ventas en Power BI con KPI y utilizó Python para un proceso ETL y estadística descriptiva. Formación inicial en SQL y manejo de Excel. Redujo el tiempo de elaboración del informe mensual de 2 días a 3 horas.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Comercio Inventado SRL | 2022 - 2025\n- Armado de planillas en Excel con información de ventas.\n- Elaboración de dashboards en Power BI con KPI de ventas.\n- Uso de Python en un proceso ETL y aplicación de estadística descriptiva.\n- Reducción del tiempo de elaboración del informe mensual de 2 días a 3 horas.\n- Atención a proveedores.\n\nEDUCACIÓN\nCurso inicial de SQL | Instituto Imaginario | 2024\n\nHABILIDADES\n- Excel\n- SQL básico\n- Power BI\n- Python\n- ETL\n- Estadística descriptiva\n- Dashboards\n- KPI de ventas\n\nNota ATS: 9/10."
         }
       ]
     }

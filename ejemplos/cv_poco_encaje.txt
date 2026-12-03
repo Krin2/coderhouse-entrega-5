@@ -1,0 +1,13 @@
+CV (datos ficticios)
+
+Nombre: Noa Muestra
+Email: noa.muestra@example.com
+
+Experiencia:
+- Asistente administrativo, Comercio Inventado SRL, 2022 - 2025. Armaba planillas en Excel con
+  las ventas y atendía a proveedores.
+
+Educación:
+- Curso inicial de SQL, Instituto Imaginario, 2024.
+
+Habilidades: Excel, SQL básico

@@ -75,7 +75,7 @@ docstrings. La única arista condicional es `tools_condition`.
 | Herramienta | Función |
 |---|---|
 | `preparar_analisis` | Valida los datos del CV (Pydantic) y busca el puesto en una base SQLite simulada |
-| `evaluar_ats` | Un LLM liviano puntúa el CV de 0 a 10 y propone hasta 3 mejoras |
+| `evaluar_ats` | Puntúa el CV de 0 a 10 ([cómo](#cómo-se-calcula-la-nota)) y propone hasta 3 mejoras |
 | `autorizar_mas_iteraciones` | Habilita 3 evaluaciones más cuando el usuario lo acepta |
 
 El estado (`EstadoAgente`) hereda de `MessagesState` y agrega los datos del CV, el puesto,
@@ -107,11 +107,11 @@ En Linux o macOS cambian la activación (`source .venv/bin/activate`) y las barr
 # Conversación interactiva
 python -m agente_cv --thread-id mi-sesion
 
-# Un solo mensaje, adjuntando un CV y exportando la traza
-python -m agente_cv --thread-id demo --mensaje "Quiero un CV ATS para Desarrollador Backend Python." --cv ejemplos\cv_completo.txt --traza traces\demo.json
+# Un solo mensaje, adjuntando un CV, guardando el resultado y la traza
+python -m agente_cv --thread-id demo --mensaje "Quiero un CV ATS para Desarrollador Backend Python." --cv ejemplos\cv_completo.txt --salida salidas\cv.txt --traza traces\demo.json
 
 # Continuar la misma sesión, en otro proceso
-python -m agente_cv --thread-id demo --mensaje "¿Qué cambiaste y qué nota sacó?" --traza traces\demo.json
+python -m agente_cv --thread-id demo --mensaje "¿Qué cambiaste y qué nota sacó?"
 ```
 
 | Opción | Efecto |
@@ -119,34 +119,56 @@ python -m agente_cv --thread-id demo --mensaje "¿Qué cambiaste y qué nota sac
 | `--thread-id` | Sesión a crear o continuar. Sin ella se genera una nueva |
 | `--mensaje` | Envía un mensaje y termina |
 | `--cv` | Adjunta un CV. Debe ser un `.txt` de texto plano en UTF-8, no vacío y de hasta 100 KB |
+| `--salida` | Guarda en un `.txt` el mejor CV evaluado |
 | `--traza` | Exporta a JSON toda la conversación del hilo |
+
+En la conversación interactiva se ve cada paso del agente (herramienta usada, nota y
+desglose) y están disponibles estos comandos:
+
+| Comando | Efecto |
+|---|---|
+| `/cv <ruta.txt>` | Adjunta un CV al próximo mensaje |
+| `/puestos` | Muestra los puestos y sus palabras clave |
+| `/guardar [ruta.txt]` | Guarda el mejor CV (por defecto en `salidas/`) |
+| `/ayuda` | Lista los comandos |
+| `/salir` | Termina; la sesión queda guardada |
 
 Los modelos y límites se cambian con las variables descritas en
 [.env.example](.env.example).
 
+## Cómo se calcula la nota
+
+| Criterio | Puntos | Quién lo mide |
+|---|---|---|
+| Encaje: proporción de palabras clave del puesto presentes en el CV | 0 a 4 | Código |
+| Estructura apta para ATS | 0 a 2 | LLM |
+| Logros concretos y cuantificados | 0 a 2 | LLM |
+| Redacción | 0 a 2 | LLM |
+
+Si el LLM detecta datos que la persona no mencionó, la nota máxima es 4. Un perfil con poco
+encaje no llega a 9 solo con redacción: el agente agota los intentos y pregunta por la
+información que falta.
+
 ## Trazas de ejecución
 
-Salidas reales con `gpt-6-luna`, usando datos ficticios. Cada archivo registra los límites
-usados y, por turno, la fecha y el identificador del proceso (`pid`).
+Salidas reales con `gpt-6-luna`, la configuración por defecto y datos ficticios. Cada
+archivo registra los límites y, por turno, la fecha y el identificador del proceso (`pid`).
 
-| Archivo | Qué demuestra | Herramientas del ciclo | Configuración |
-|---|---|---|---|
-| [cv_correccion.json](traces/cv_correccion.json) | Razonamiento multi-paso con corrección | preparar → evaluar (9) → evaluar (10) | `NOTA_MINIMA=10` |
-| [cv_completo.json](traces/cv_completo.json) | Memoria entre procesos (`pid` distinto) | preparar → evaluar (10); luego responde sin herramientas | por defecto |
-| [cv_incompleto.json](traces/cv_incompleto.json) | Pide aclaraciones y continúa | preparar (incompleto) → pregunta; preparar → evaluar (9) | por defecto |
-| [cv_limite.json](traces/cv_limite.json) | Límite de intentos y autorización | preparar → evaluar; autorizar (rechazada: falta preguntar) → pregunta; autorizar → evaluar | `NOTA_MINIMA=10`, `MAX_INTENTOS=1` |
-
-Las configuraciones distintas a la habitual se usan para mostrar la corrección y el límite:
-con los valores por defecto el CV de ejemplo suele aprobar enseguida.
+| Archivo | Qué demuestra | Herramientas del ciclo |
+|---|---|---|
+| [cv_correccion.json](traces/cv_correccion.json) | Razonamiento multi-paso con corrección | preparar → evaluar (8) → evaluar (10) |
+| [cv_limite.json](traces/cv_limite.json) | Límite de intentos y autorización | preparar → evaluar (5, 5, 5) → pregunta; autorizar → evaluar (9) |
+| [cv_incompleto.json](traces/cv_incompleto.json) | Pide aclaraciones y continúa | preparar (incompleto) → pregunta; preparar → evaluar (5, 6, 6) → pregunta |
+| [cv_completo.json](traces/cv_completo.json) | Memoria entre procesos (`pid` distinto) | preparar → evaluar (10); luego responde sin herramientas |
 
 Fragmento resumido de `cv_correccion.json`:
 
 ```text
-Usuario: "Primero evaluá mi CV tal como está [...] Si no llega a 10, corregilo."
+Usuario: "Primero evaluá mi CV tal como está [...] Si no llega a 9, corregilo."
  1 agente  acción       preparar_analisis(datos_cv, puesto)
  2 tools   observación  estado: listo, requisitos del puesto
  3 agente  acción       evaluar_ats(CV original)
- 4 tools   observación  nota 9 y mejoras
+ 4 tools   observación  nota 8 y mejoras
  5 agente  acción       evaluar_ats(CV corregido)
  6 tools   observación  nota 10
  7 agente  respuesta    entrega el CV corregido
@@ -174,14 +196,14 @@ Usuario: "Primero evaluá mi CV tal como está [...] Si no llega a 10, corregilo
 
 ## Limitaciones
 
-- La nota la pone un LLM y es generosa: el CV de ejemplo sin corregir obtuvo entre 8 y 10
-  en pruebas distintas.
-- La nota mide la calidad del CV ATS respecto de lo que contó la persona, no cuánto encaja
-  su perfil con el puesto. Un CV breve pero fiel puede sacar una nota alta.
+- Estructura, logros y redacción los juzga un LLM y pueden variar entre ejecuciones.
+- El encaje busca las palabras clave textualmente (ignora acentos y plurales), pero no
+  reconoce sinónimos: "pruebas" no cuenta como "Testing".
+- La detección de datos inventados depende del LLM. Conviene revisar el CV antes de usarlo.
 - Los pasos de "razonamiento" de la traza son la frase que el modelo escribe antes de cada
   herramienta, no su razonamiento interno.
 - Para un CV o puesto sin relación con el anterior conviene usar un `thread_id` nuevo.
-- `checkpoints.sqlite` guarda en texto plano lo que escribas. Está excluido de Git.
+- `checkpoints.sqlite` y `salidas/` guardan en texto plano tus datos. Están excluidos de Git.
 
 ## Pruebas
 
@@ -200,14 +222,17 @@ src/agente_cv/
   state.py      estado del grafo
   database.py   base simulada de puestos
   tools.py      herramientas @tool
-  evaluator.py  evaluador LLM (cadena LCEL)
+  evaluator.py  evaluador (cadena LCEL y cálculo de la nota)
   entrada.py    validación del archivo de CV
   prompts.py    instrucciones del agente
   memory.py     recorte del historial
   graph.py      StateGraph y tools_condition
   runner.py     ejecución de turnos y recursion_limit
   trace.py      exportación de la traza
-  main.py       interfaz de línea de comandos
+  main.py       argumentos y arranque
+  sesion.py     conversación y comandos
+  ui.py         presentación en la terminal (rich)
+  errores.py    mensajes de error comprensibles
 ejemplos/       CV ficticios
 traces/         trazas ReAct
 tests/          pruebas con Pytest
