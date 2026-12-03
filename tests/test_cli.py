@@ -8,8 +8,8 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from agente_cv.config import Configuracion
 from agente_cv.graph import construir_grafo
-from agente_cv.main import componer_mensaje
 from agente_cv.runner import ejecutar_turno
+from agente_cv.sesion import componer_mensaje
 from agente_cv.trace import exportar_traza
 
 

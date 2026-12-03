@@ -20,3 +20,6 @@ dist/
 
 # Documentación local que no se publica
 doc/
+
+# CV generados (contienen datos personales)
+salidas/

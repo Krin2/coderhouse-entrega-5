@@ -2,19 +2,21 @@
 
 import argparse
 import asyncio
+import os
 import sys
 import uuid
 from pathlib import Path
+from typing import NoReturn
 
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
+from pydantic import ValidationError
 
 from agente_cv.config import Configuracion, cargar_configuracion
-from agente_cv.entrada import ArchivoInvalido, leer_cv
+from agente_cv.entrada import ArchivoInvalido
+from agente_cv.errores import FALTA_CLAVE
 from agente_cv.graph import construir_grafo
-from agente_cv.runner import ejecutar_turno
-from agente_cv.trace import exportar_traza
-
-SALIR = {"salir", "exit", "quit"}
+from agente_cv.sesion import Sesion, componer_mensaje, validar_destino
+from agente_cv.ui import Interfaz
 
 
 def leer_argumentos(argv: list[str] | None = None) -> argparse.Namespace:
@@ -22,43 +24,43 @@ def leer_argumentos(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--thread-id", help="Sesión a continuar (por defecto, una nueva)")
     parser.add_argument("--mensaje", help="Envía un mensaje y termina")
     parser.add_argument("--cv", type=Path, help="Archivo .txt (UTF-8) con el CV a adjuntar")
+    parser.add_argument("--salida", type=Path, help="Archivo .txt donde guardar el mejor CV")
     parser.add_argument("--traza", type=Path, help="Archivo JSON donde exportar la traza")
     return parser.parse_args(argv)
 
 
-def componer_mensaje(mensaje: str | None, cv: Path | None) -> str:
-    partes = [mensaje or ""]
-    if cv:
-        partes.append(leer_cv(cv))
-    return "\n\n".join(p.strip() for p in partes if p.strip())
+def terminar_con_error(texto: str) -> NoReturn:
+    print(f"Error: {texto}", file=sys.stderr)
+    raise SystemExit(2)
 
 
-async def conversar(args: argparse.Namespace, inicial: str, config: Configuracion) -> None:
+async def conversar(args: argparse.Namespace, inicial: str, config: Configuracion) -> bool:
+    """Ejecuta la sesión. Devuelve `False` si un mensaje único falló."""
     thread_id: str = args.thread_id or uuid.uuid4().hex[:8]
+    ui = Interfaz(config.max_intentos)
     async with AsyncSqliteSaver.from_conn_string(config.ruta_checkpoints) as saver:
-        grafo = construir_grafo(config, saver)
-
-        async def enviar(texto: str) -> None:
-            respuesta = await ejecutar_turno(grafo, thread_id, texto, config.recursion_limit)
-            print(f"\nAgente: {respuesta}\n")
-            if args.traza:
-                await exportar_traza(grafo, thread_id, config, args.traza)
-
-        print(f"thread_id: {thread_id}")
+        sesion = Sesion(
+            construir_grafo(config, saver),
+            config,
+            thread_id,
+            ui,
+            traza=args.traza,
+            salida=args.salida,
+            cv_inicial=args.cv,
+        )
+        ui.bienvenida(thread_id)
+        correcto = True
         if inicial:
-            await enviar(inicial)
+            correcto = await sesion.enviar(inicial)
         if args.mensaje:
-            return
-        print("Escribe tu mensaje, o 'salir' para terminar.")
+            return correcto
         while True:
             try:
-                texto = (await asyncio.to_thread(input, "Tú: ")).strip()
+                linea = await asyncio.to_thread(ui.pedir, "Tú: ")
             except EOFError:
-                return
-            if texto.lower() in SALIR:
-                return
-            if texto:
-                await enviar(texto)
+                return True
+            if not await sesion.atender(linea):
+                return True
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -66,17 +68,27 @@ def main(argv: list[str] | None = None) -> None:
         if hasattr(flujo, "reconfigure"):
             flujo.reconfigure(encoding="utf-8", errors="replace")
     args = leer_argumentos(argv)
+    # Todo lo que se puede comprobar se valida antes de abrir la base o llamar a la API.
     try:
         inicial = componer_mensaje(args.mensaje, args.cv)
+        if args.salida:
+            validar_destino(args.salida, {args.cv.resolve()} if args.cv else set())
     except ArchivoInvalido as error:
-        # Se valida antes de abrir la base o llamar a la API.
-        print(f"Error: {error}", file=sys.stderr)
-        raise SystemExit(2) from None
-    config = cargar_configuracion()
+        terminar_con_error(str(error))
     try:
-        asyncio.run(conversar(args, inicial, config))
+        config = cargar_configuracion()
+    except ValidationError as error:
+        campos = ", ".join(str(e["loc"][0]) for e in error.errors())
+        terminar_con_error(f"Configuración inválida en: {campos}. Revisa el archivo .env.")
+    if not os.environ.get("OPENAI_API_KEY"):
+        terminar_con_error(FALTA_CLAVE)
+    try:
+        correcto = asyncio.run(conversar(args, inicial, config))
     except KeyboardInterrupt:
-        print("\nSesión interrumpida.")
+        print("\nSesión interrumpida. Puedes retomarla con el mismo --thread-id.")
+        return
+    if not correcto:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
