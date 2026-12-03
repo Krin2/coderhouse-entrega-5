@@ -33,6 +33,12 @@ def test_evaluacion_recorta_mejoras_y_valida_nota() -> None:
         Evaluacion(nota=11)
 
 
+def test_los_intentos_deben_caber_en_el_limite_de_pasos() -> None:
+    with pytest.raises(ValidationError, match="RECURSION_LIMIT de 12"):
+        cargar_configuracion({"MAX_INTENTOS": "4"})
+    assert cargar_configuracion({"MAX_INTENTOS": "4", "RECURSION_LIMIT": "12"}).max_intentos == 4
+
+
 def test_configuracion_desde_entorno() -> None:
     config = cargar_configuracion({"RECURSION_LIMIT": "15", "OPENAI_MODEL": ""})
     assert config.recursion_limit == 15

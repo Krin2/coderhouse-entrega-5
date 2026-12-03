@@ -68,6 +68,7 @@ class Sesion:
                     texto,
                     self.config.recursion_limit,
                     avisar=self.ui.progreso,
+                    max_intentos=self.config.max_intentos,
                 )
         except openai.OpenAIError as error:
             self.ui.error(explicar_error_api(error))

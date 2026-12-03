@@ -131,3 +131,16 @@ async def test_fallo_al_escribir_no_reenvia_el_cv(tmp_path: Path) -> None:
     await sesion.atender("hola")
     assert (sesion.cv_pendiente, sesion.fallo_escritura) == ("", True)
     assert "No se pudo escribir" in consola.export_text()
+
+
+@pytest.mark.parametrize(
+    ("variable", "valor"), [("MAX_INTENTOS", "4"), ("NOTA_MINIMA", "once")]
+)
+def test_configuracion_invalida_se_explica(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], variable: str, valor: str
+) -> None:
+    monkeypatch.setattr("agente_cv.config.load_dotenv", lambda: None)
+    monkeypatch.setenv(variable, valor)
+    with pytest.raises(SystemExit):
+        main(["--mensaje", "hola"])
+    assert variable in capsys.readouterr().err

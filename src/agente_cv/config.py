@@ -4,7 +4,7 @@ import os
 from collections.abc import Mapping
 
 from dotenv import load_dotenv
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 VARIABLES: dict[str, str] = {
     "modelo": "OPENAI_MODEL",
@@ -27,6 +27,16 @@ class Configuracion(BaseModel):
     nota_minima: int = Field(default=9, ge=0, le=10)
     ruta_checkpoints: str = "checkpoints.sqlite"
     max_caracteres_historial: int = Field(default=24_000, ge=1_000)
+
+    @model_validator(mode="after")
+    def intentos_caben_en_el_limite(self) -> "Configuracion":
+        """Preparar, evaluar `max_intentos` veces y responder debe entrar en el límite."""
+        necesario = 2 * self.max_intentos + 4
+        if self.recursion_limit < necesario:
+            raise ValueError(
+                f"MAX_INTENTOS={self.max_intentos} necesita RECURSION_LIMIT de {necesario} o más."
+            )
+        return self
 
 
 def cargar_configuracion(entorno: Mapping[str, str] | None = None) -> Configuracion:

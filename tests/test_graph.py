@@ -127,6 +127,26 @@ async def test_excepcion_en_herramienta_vuelve_al_modelo(
     assert "OSError" in modelo.recibidos[-1][-1].content
 
 
+async def test_corte_con_intentos_agotados_pregunta_y_permite_autorizar(texto_cv: str) -> None:
+    modelo = modelo_con_guion(
+        preparar(1, "astronauta"),  # puesto inexistente: el reintento consume dos pasos
+        preparar(2),
+        evaluar(3),
+        evaluar(4),
+        evaluar(5),
+        llamada("autorizar_mas_iteraciones", 6),
+        AIMessage("sigo"),
+    )
+    grafo = construir_grafo(CONFIG, InMemorySaver(), modelo, EvaluadorFalso(5, 6, 7))
+
+    respuesta = await ejecutar_turno(grafo, "a", texto_cv, 10)
+    assert "límite de pasos" in respuesta and "3 iteraciones más" in respuesta
+
+    assert await ejecutar_turno(grafo, "a", "sí", 10) == "sigo"
+    estado = (await grafo.aget_state(configuracion_hilo("a", 10))).values
+    assert (estado["intentos"], estado["marca_limite"]) == (0, None)
+
+
 def test_recorte_conserva_el_cv_aunque_no_sea_el_primer_mensaje() -> None:
     cv = HumanMessage("CV " + "dato " * 100)
     correo = HumanMessage("mi correo es a@b.com")
