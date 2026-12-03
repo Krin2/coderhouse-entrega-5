@@ -15,14 +15,59 @@ optimizada para ATS** (los sistemas que filtran CV automáticamente).
 ## Arquitectura
 
 ```mermaid
-flowchart TB
-    START([Start]) --> A["agente: LLM con bind_tools"]
-    A --> C{tools_condition}
-    C -- "pide una herramienta" --> T["tools: ToolNode"]
-    T --> A
-    C -- "responde o pide datos" --> END([END])
-    A <-.-> DB[("AsyncSqliteSaver por thread_id")]
-    T <-.-> DB
+flowchart LR
+    START([▶ Start]) --> A["🧠 <b>agente</b><br/>LLM con bind_tools"]
+    A --> C{"tools_condition"}
+    C -- "pide una herramienta" --> T["🛠️ <b>tools</b><br/>ToolNode"]
+    T -- "observación" --> A
+    C -- "responde o pide datos" --> FIN([⏹ END])
+    A <-. "estado" .-> DB[("💾 AsyncSqliteSaver<br/>por thread_id")]
+    T <-. "estado" .-> DB
+
+    T -.- NOTAS
+    subgraph NOTAS["📌 Herramientas del ToolNode"]
+        direction TB
+        N1["🔎 <b>preparar_analisis</b><br/>Valida el CV y busca el puesto<br/>en la base simulada"]
+        N2["📊 <b>evaluar_ats</b><br/>Un LLM puntúa de 0 a 10<br/>y propone mejoras"]
+        N3["🔁 <b>autorizar_mas_iteraciones</b><br/>Habilita 3 evaluaciones más<br/>si el usuario acepta"]
+        N1 ~~~ N2 ~~~ N3
+    end
+
+    subgraph REF["🎨 Referencias de colores"]
+        direction TB
+        R1(["Inicio y fin"])
+        R2["Modelo (LLM)"]
+        R3{{"Decisión"}}
+        R4["Ejecución de herramientas"]
+        R5["Nota: herramienta disponible"]
+        R6[("Persistencia")]
+        R7["Flechas<br/>🟠 ciclo ReAct<br/>🟢 entrada y salida<br/>🟣 lectura y guardado del estado"]
+        R1 ~~~ R2 ~~~ R3 ~~~ R4 ~~~ R5 ~~~ R6 ~~~ R7
+    end
+
+    classDef extremo fill:#00C853,stroke:#00692C,stroke-width:2px,color:#000
+    classDef modelo fill:#2962FF,stroke:#0D2F99,stroke-width:2px,color:#fff
+    classDef decision fill:#FFD600,stroke:#B38F00,stroke-width:2px,color:#000
+    classDef herramienta fill:#FF6D00,stroke:#A84300,stroke-width:2px,color:#000
+    classDef nota fill:#FFE0B2,stroke:#FF6D00,stroke-width:1px,stroke-dasharray:4 3,color:#000
+    classDef memoria fill:#AA00FF,stroke:#5E008C,stroke-width:2px,color:#fff
+    classDef neutro fill:#FFFFFF,stroke:#757575,color:#000
+
+    class START,FIN,R1 extremo
+    class A,R2 modelo
+    class C,R3 decision
+    class T,R4 herramienta
+    class N1,N2,N3,R5 nota
+    class DB,R6 memoria
+    class R7 neutro
+
+    style NOTAS fill:#FFF3E0,stroke:#FF6D00,stroke-width:2px,color:#000
+    style REF fill:#ECEFF1,stroke:#607D8B,stroke-width:2px,color:#000
+
+    linkStyle 0,4 stroke:#00C853,stroke-width:3px
+    linkStyle 1,2,3 stroke:#FF6D00,stroke-width:3px
+    linkStyle 5,6 stroke:#AA00FF,stroke-width:2px
+    linkStyle 7 stroke:#FF6D00,stroke-width:2px,stroke-dasharray:4 3
 ```
 
 No hay rutas fijas entre las tareas: el LLM decide qué herramienta usar a partir de los
@@ -156,5 +201,4 @@ src/agente_cv/
 ejemplos/       CV ficticios
 traces/         trazas ReAct
 tests/          pruebas con Pytest
-doc/            consigna, criterios y propuesta inicial
 ```
