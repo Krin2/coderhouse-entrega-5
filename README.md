@@ -118,7 +118,7 @@ python -m agente_cv --thread-id demo --mensaje "¿Qué cambiaste y qué nota sac
 |---|---|
 | `--thread-id` | Sesión a crear o continuar. Sin ella se genera una nueva |
 | `--mensaje` | Envía un mensaje y termina |
-| `--cv` | Adjunta un archivo de texto en UTF-8 |
+| `--cv` | Adjunta un CV. Debe ser un `.txt` de texto plano en UTF-8, no vacío y de hasta 100 KB |
 | `--traza` | Exporta a JSON toda la conversación del hilo |
 
 Los modelos y límites se cambian con las variables descritas en
@@ -126,22 +126,27 @@ Los modelos y límites se cambian con las variables descritas en
 
 ## Trazas de ejecución
 
-Salidas reales con `gpt-6-luna`, usando datos ficticios.
+Salidas reales con `gpt-6-luna`, usando datos ficticios. Cada archivo registra los límites
+usados y, por turno, la fecha y el identificador del proceso (`pid`).
 
-| Archivo | Qué demuestra | Herramientas del ciclo |
-|---|---|---|
-| [cv_correccion.json](traces/cv_correccion.json) | Razonamiento multi-paso con corrección | preparar → evaluar (8) → evaluar (10) |
-| [cv_completo.json](traces/cv_completo.json) | Memoria: la segunda pregunta se ejecuta en otro proceso | preparar → evaluar (10); luego responde sin herramientas |
-| [cv_incompleto.json](traces/cv_incompleto.json) | Pide aclaraciones y continúa | preparar (incompleto) → pregunta; preparar → evaluar (9) |
+| Archivo | Qué demuestra | Herramientas del ciclo | Configuración |
+|---|---|---|---|
+| [cv_correccion.json](traces/cv_correccion.json) | Razonamiento multi-paso con corrección | preparar → evaluar (9) → evaluar (10) | `NOTA_MINIMA=10` |
+| [cv_completo.json](traces/cv_completo.json) | Memoria entre procesos (`pid` distinto) | preparar → evaluar (10); luego responde sin herramientas | por defecto |
+| [cv_incompleto.json](traces/cv_incompleto.json) | Pide aclaraciones y continúa | preparar (incompleto) → pregunta; preparar → evaluar (9) | por defecto |
+| [cv_limite.json](traces/cv_limite.json) | Límite de intentos y autorización | preparar → evaluar; autorizar (rechazada: falta preguntar) → pregunta; autorizar → evaluar | `NOTA_MINIMA=10`, `MAX_INTENTOS=1` |
+
+Las configuraciones distintas a la habitual se usan para mostrar la corrección y el límite:
+con los valores por defecto el CV de ejemplo suele aprobar enseguida.
 
 Fragmento resumido de `cv_correccion.json`:
 
 ```text
-Usuario: "Primero evaluá mi CV tal como está [...] Si no llega a 9, corregilo."
+Usuario: "Primero evaluá mi CV tal como está [...] Si no llega a 10, corregilo."
  1 agente  acción       preparar_analisis(datos_cv, puesto)
  2 tools   observación  estado: listo, requisitos del puesto
  3 agente  acción       evaluar_ats(CV original)
- 4 tools   observación  nota 8 y mejoras
+ 4 tools   observación  nota 9 y mejoras
  5 agente  acción       evaluar_ats(CV corregido)
  6 tools   observación  nota 10
  7 agente  respuesta    entrega el CV corregido
@@ -158,14 +163,19 @@ Usuario: "Primero evaluá mi CV tal como está [...] Si no llega a 9, corregilo.
   usuario antes de autorizar más no dependen de que el modelo obedezca. Que esa respuesta
   sea un "sí" lo interpreta el modelo.
 - **Sin herramientas en paralelo:** evita que dos evaluaciones pisen el contador.
-- **Estado sucio:** al modelo se le envían el primer mensaje (el CV), los turnos recientes
-  que entren en `MAX_CARACTERES_HISTORIAL` y un resumen del estado. En SQLite se conserva
-  todo el historial.
+- **Estado sucio:** al modelo se le envían los turnos recientes que entren en
+  `MAX_CARACTERES_HISTORIAL`, los mensajes del usuario con datos del CV y un resumen del
+  estado. En SQLite se conserva todo el historial.
+- **Recuperación de errores:** el fallo de una herramienta vuelve al modelo como
+  observación. Si una ejecución se interrumpe, el siguiente mensaje cierra las llamadas
+  pendientes antes de continuar.
+- **LCEL:** el evaluador es una cadena `prompt | modelo`. El ciclo ReAct se mantiene en
+  `StateGraph` porque necesita repetición y persistencia.
 
 ## Limitaciones
 
-- La nota la pone un LLM: puede variar entre ejecuciones (el CV de ejemplo sin corregir
-  obtuvo 8 y 9 en pruebas distintas).
+- La nota la pone un LLM y es generosa: el CV de ejemplo sin corregir obtuvo entre 8 y 10
+  en pruebas distintas.
 - La nota mide la calidad del CV ATS respecto de lo que contó la persona, no cuánto encaja
   su perfil con el puesto. Un CV breve pero fiel puede sacar una nota alta.
 - Los pasos de "razonamiento" de la traza son la frase que el modelo escribe antes de cada
@@ -190,7 +200,8 @@ src/agente_cv/
   state.py      estado del grafo
   database.py   base simulada de puestos
   tools.py      herramientas @tool
-  evaluator.py  evaluador LLM
+  evaluator.py  evaluador LLM (cadena LCEL)
+  entrada.py    validación del archivo de CV
   prompts.py    instrucciones del agente
   memory.py     recorte del historial
   graph.py      StateGraph y tools_condition

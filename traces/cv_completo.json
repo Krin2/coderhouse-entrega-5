@@ -3,15 +3,19 @@
   "modelo": "gpt-6-luna",
   "modelo_evaluador": "gpt-6-luna",
   "recursion_limit": 10,
+  "max_intentos": 3,
+  "nota_minima": 9,
   "turnos": [
     {
-      "usuario": "Quiero un CV ATS para el puesto de Desarrollador Backend Python.\n\nCV (datos ficticios)\n\nNombre: Alex Ejemplo\nEmail: alex.ejemplo@example.com\nTeléfono: +00 000 0000\n\nPerfil: Hago programas en Python desde hace unos años y me gusta el backend.\n\nExperiencia:\n- Programador, Empresa Ficticia SA, 2022 - 2025. Hice APIs con FastAPI para el área de ventas.\n  Pasé consultas lentas a PostgreSQL optimizado y el tiempo de respuesta bajó de 4 s a 800 ms.\n  Escribí tests con Pytest. Usábamos Docker y Git.\n- Soporte técnico, Comercio Inventado SRL, 2020 - 2022. Atendía unos 30 tickets por semana y\n  armé scripts en Python que ahorraban 5 horas semanales.\n\nEducación:\n- Tecnicatura en Programación, Instituto Imaginario, 2019 - 2021.\n\nHabilidades: Python, FastAPI, SQL, PostgreSQL, Docker, Git, Pytest, API REST",
+      "fecha": "2026-12-03T14:25:36-03:00",
+      "pid": 41000,
+      "usuario": "Quiero un CV ATS para el puesto de Desarrollador Backend Python.\n\nCV (datos ficticios)\r\n\r\nNombre: Alex Ejemplo\r\nEmail: alex.ejemplo@example.com\r\nTeléfono: +00 000 0000\r\n\r\nPerfil: Hago programas en Python desde hace unos años y me gusta el backend.\r\n\r\nExperiencia:\r\n- Programador, Empresa Ficticia SA, 2022 - 2025. Hice APIs con FastAPI para el área de ventas.\r\n  Pasé consultas lentas a PostgreSQL optimizado y el tiempo de respuesta bajó de 4 s a 800 ms.\r\n  Escribí tests con Pytest. Usábamos Docker y Git.\r\n- Soporte técnico, Comercio Inventado SRL, 2020 - 2022. Atendía unos 30 tickets por semana y\r\n  armé scripts en Python que ahorraban 5 horas semanales.\r\n\r\nEducación:\r\n- Tecnicatura en Programación, Instituto Imaginario, 2019 - 2021.\r\n\r\nHabilidades: Python, FastAPI, SQL, PostgreSQL, Docker, Git, Pytest, API REST",
       "pasos": [
         {
           "paso": 1,
           "nodo": "agente",
           "tipo": "accion",
-          "razonamiento": "Voy a validar los datos proporcionados y consultar los requisitos del puesto antes de redactar el CV ATS.",
+          "razonamiento": "Voy a validar los datos del CV y los requisitos habituales del puesto antes de redactarlo.",
           "llamadas": [
             {
               "herramienta": "preparar_analisis",
@@ -92,12 +96,12 @@
           "paso": 3,
           "nodo": "agente",
           "tipo": "accion",
-          "razonamiento": "Los datos están completos y coinciden con las palabras clave del puesto; redactaré una versión ATS y la evaluaré para comprobar su ajuste.",
+          "razonamiento": "Con los datos validados, redacto una versión en texto plano y la evaluaré para comprobar su ajuste ATS.",
           "llamadas": [
             {
               "herramienta": "evaluar_ats",
               "argumentos": {
-                "cv_ats": "Alex Ejemplo\nDesarrollador Backend Python\nEmail: alex.ejemplo@example.com\nTeléfono: +00 000 0000\n\nPERFIL PROFESIONAL\nDesarrollador Backend Python con experiencia creando APIs REST con FastAPI, optimizando consultas SQL en PostgreSQL y escribiendo pruebas automatizadas con Pytest. Manejo de Docker y Git. Experiencia en soporte técnico y automatización de tareas mediante scripts en Python.\n\nEXPERIENCIA PROFESIONAL\n\nProgramador | Empresa Ficticia SA\n2022 - 2025\n- Desarrollé APIs con FastAPI para el área de ventas.\n- Optimicé consultas en PostgreSQL y reduje el tiempo de respuesta de 4 segundos a 800 milisegundos.\n- Escribí pruebas con Pytest y trabajé con Docker y Git.\n\nSoporte técnico | Comercio Inventado SRL\n2020 - 2022\n- Atendí aproximadamente 30 tickets por semana.\n- Desarrollé scripts en Python que ahorraban 5 horas semanales.\n\nEDUCACIÓN\nTecnicatura en Programación | Instituto Imaginario\n2019 - 2021\n\nHABILIDADES TÉCNICAS\nPython, FastAPI, API REST, SQL, PostgreSQL, Pytest, Docker, Git"
+                "cv_ats": "Alex Ejemplo\nDesarrollador Backend Python\nalex.ejemplo@example.com | +00 000 0000\n\nPERFIL PROFESIONAL\nDesarrollador con experiencia creando APIs con Python y FastAPI para el área de ventas, optimizando consultas en PostgreSQL y escribiendo pruebas con Pytest. Con conocimientos de SQL, API REST, Docker y Git. También cuenta con experiencia en soporte técnico y automatización de tareas mediante scripts en Python.\n\nEXPERIENCIA PROFESIONAL\nProgramador | Empresa Ficticia SA\n2022 - 2025\n- Desarrollé APIs con FastAPI para el área de ventas.\n- Optimicé consultas en PostgreSQL y reduje el tiempo de respuesta de 4 segundos a 800 milisegundos.\n- Escribí pruebas con Pytest y trabajé con Docker y Git.\n\nSoporte técnico | Comercio Inventado SRL\n2020 - 2022\n- Atendí aproximadamente 30 tickets por semana.\n- Creé scripts en Python que ahorraban 5 horas semanales.\n\nHABILIDADES TÉCNICAS\nPython, FastAPI, SQL, PostgreSQL, API REST, Pytest, Docker, Git\n\nEDUCACIÓN\nTecnicatura en Programación | Instituto Imaginario\n2019 - 2021"
               }
             }
           ]
@@ -119,18 +123,20 @@
           "paso": 5,
           "nodo": "agente",
           "tipo": "respuesta",
-          "contenido": "Alex Ejemplo\nDesarrollador Backend Python\nEmail: alex.ejemplo@example.com\nTeléfono: +00 000 0000\n\nPERFIL PROFESIONAL\nDesarrollador Backend Python con experiencia creando APIs REST con FastAPI, optimizando consultas SQL en PostgreSQL y escribiendo pruebas automatizadas con Pytest. Manejo de Docker y Git. Experiencia en soporte técnico y automatización de tareas mediante scripts en Python.\n\nEXPERIENCIA PROFESIONAL\n\nProgramador | Empresa Ficticia SA\n2022 - 2025\n- Desarrollé APIs con FastAPI para el área de ventas.\n- Optimicé consultas en PostgreSQL y reduje el tiempo de respuesta de 4 segundos a 800 milisegundos.\n- Escribí pruebas con Pytest y trabajé con Docker y Git.\n\nSoporte técnico | Comercio Inventado SRL\n2020 - 2022\n- Atendí aproximadamente 30 tickets por semana.\n- Desarrollé scripts en Python que ahorraban 5 horas semanales.\n\nEDUCACIÓN\nTecnicatura en Programación | Instituto Imaginario\n2019 - 2021\n\nHABILIDADES TÉCNICAS\nPython, FastAPI, API REST, SQL, PostgreSQL, Pytest, Docker, Git\n\nNota ATS: 10/10."
+          "contenido": "Alex Ejemplo\nDesarrollador Backend Python\nalex.ejemplo@example.com | +00 000 0000\n\nPERFIL PROFESIONAL\nDesarrollador con experiencia creando APIs con Python y FastAPI para el área de ventas, optimizando consultas en PostgreSQL y escribiendo pruebas con Pytest. Con conocimientos de SQL, API REST, Docker y Git. También cuenta con experiencia en soporte técnico y automatización de tareas mediante scripts en Python.\n\nEXPERIENCIA PROFESIONAL\nProgramador | Empresa Ficticia SA\n2022 - 2025\n- Desarrollé APIs con FastAPI para el área de ventas.\n- Optimicé consultas en PostgreSQL y reduje el tiempo de respuesta de 4 segundos a 800 milisegundos.\n- Escribí pruebas con Pytest y trabajé con Docker y Git.\n\nSoporte técnico | Comercio Inventado SRL\n2020 - 2022\n- Atendí aproximadamente 30 tickets por semana.\n- Creé scripts en Python que ahorraban 5 horas semanales.\n\nHABILIDADES TÉCNICAS\nPython, FastAPI, SQL, PostgreSQL, API REST, Pytest, Docker, Git\n\nEDUCACIÓN\nTecnicatura en Programación | Instituto Imaginario\n2019 - 2021\n\nNota ATS: 10/10."
         }
       ]
     },
     {
+      "fecha": "2026-12-03T14:25:52-03:00",
+      "pid": 42060,
       "usuario": "¿Qué cambiaste en la última versión y qué nota sacó?",
       "pasos": [
         {
           "paso": 1,
           "nodo": "agente",
           "tipo": "respuesta",
-          "contenido": "En la última versión convertí tu perfil a una redacción más profesional y orientada al puesto, y reformulé las tareas como logros claros. También destaqué los resultados cuantificados —la reducción del tiempo de respuesta de 4 segundos a 800 milisegundos y el ahorro de 5 horas semanales—, organicé la información en secciones ATS y normalicé términos como «pruebas automatizadas» y «APIs REST».\n\nLa nota fue **10/10**."
+          "contenido": "La última versión reorganizó y redactó tus datos en un formato ATS. Por ejemplo, convirtió las tareas en viñetas con verbos de acción («Desarrollé», «Optimicé», «Escribí») y expresó el resultado de PostgreSQL como una reducción del tiempo de respuesta de 4 segundos a 800 milisegundos. También agrupó tus conocimientos en «Habilidades técnicas» y separó la experiencia y la educación en secciones claras.\n\nLa nota que obtuvo fue **10/10**."
         }
       ]
     }
