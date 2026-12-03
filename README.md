@@ -6,7 +6,7 @@ Un agente ReAct construido con LangGraph que **corrige un currículum y genera u
 optimizada para ATS** (los sistemas que filtran CV automáticamente).
 
 - Valida que haya información suficiente y, si falta, la pide.
-- Redacta el CV ATS, lo evalúa con un LLM y lo corrige hasta llegar a nota 9 o más.
+- Redacta el CV ATS, lo evalúa y lo corrige hasta llegar a nota 9 o más.
 - Tras 3 evaluaciones sin llegar, pregunta si debe hacer 3 más.
 - Recuerda la conversación por `thread_id`, incluso después de cerrar el programa.
 - No inventa experiencia, cifras ni habilidades; el evaluador penaliza hacerlo.
@@ -27,7 +27,7 @@ flowchart LR
     subgraph NOTAS["📌 Herramientas del ToolNode"]
         direction TB
         N1["🔎 <b>preparar_analisis</b><br/>Valida el CV y busca el puesto<br/>en la base simulada"]
-        N2["📊 <b>evaluar_ats</b><br/>Un LLM puntúa de 0 a 10<br/>y propone mejoras"]
+        N2["📊 <b>evaluar_ats</b><br/>Puntúa de 0 a 10 con LLM y reglas<br/>y propone mejoras"]
         N3["🔁 <b>autorizar_mas_iteraciones</b><br/>Habilita 3 evaluaciones más<br/>si el usuario acepta"]
         N1 ~~~ N2 ~~~ N3
     end
@@ -90,11 +90,17 @@ Frontend e Ingeniero DevOps. Se editan en
 Requisitos: Python 3.12 o superior y una clave de API de OpenAI.
 
 ```powershell
+git clone https://github.com/Krin2/coderhouse-entrega-5.git
+cd coderhouse-entrega-5
+python --version              # debe ser 3.12 o superior
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
 Copy-Item .env.example .env   # completar OPENAI_API_KEY
 ```
+
+Las dependencias y sus versiones están en [pyproject.toml](pyproject.toml). Para instalar
+solo la aplicación, sin las pruebas: `pip install -r requirements.txt`.
 
 Si PowerShell bloquea la activación:
 `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned`.
@@ -108,7 +114,7 @@ En Linux o macOS cambian la activación (`source .venv/bin/activate`) y las barr
 python -m agente_cv --thread-id mi-sesion
 
 # Un solo mensaje, adjuntando un CV, guardando el resultado y la traza
-python -m agente_cv --thread-id demo --mensaje "Quiero un CV ATS para Desarrollador Backend Python." --cv ejemplos\cv_completo.txt --salida salidas\cv.txt --traza traces\demo.json
+python -m agente_cv --thread-id demo --mensaje "Quiero un CV ATS para Desarrollador Backend Python." --cv ejemplos\cv_completo.txt --salida salidas\cv.txt --traza salidas\traza.json
 
 # Continuar la misma sesión, en otro proceso
 python -m agente_cv --thread-id demo --mensaje "¿Qué cambiaste y qué nota sacó?"
@@ -120,7 +126,7 @@ python -m agente_cv --thread-id demo --mensaje "¿Qué cambiaste y qué nota sac
 | `--mensaje` | Envía un mensaje y termina |
 | `--cv` | Adjunta un CV. Debe ser un `.txt` de texto plano en UTF-8, no vacío y de hasta 100 KB |
 | `--salida` | Guarda en un `.txt` el mejor CV evaluado |
-| `--traza` | Exporta a JSON toda la conversación del hilo |
+| `--traza` | Exporta a un `.json` toda la conversación del hilo, con los datos del CV |
 
 En la conversación interactiva se ve cada paso del agente (herramienta usada, nota y
 desglose) y están disponibles estos comandos:
@@ -132,6 +138,8 @@ desglose) y están disponibles estos comandos:
 | `/guardar [ruta.txt]` | Guarda el mejor CV (por defecto en `salidas/`) |
 | `/ayuda` | Lista los comandos |
 | `/salir` | Termina; la sesión queda guardada |
+
+Cada línea escrita es un mensaje: para enviar un CV usa `/cv` en lugar de pegarlo.
 
 Los modelos y límites se cambian con las variables descritas en
 [.env.example](.env.example).
@@ -147,7 +155,8 @@ Los modelos y límites se cambian con las variables descritas en
 
 Si el LLM detecta datos que la persona no mencionó, la nota máxima es 4. Un perfil con poco
 encaje no llega a 9 solo con redacción: el agente agota los intentos y pregunta por la
-información que falta.
+información que falta. El evaluador recibe esas preguntas junto con las respuestas, para
+entender un "sí" sin tomar la pregunta como dato.
 
 ## Trazas de ejecución
 
@@ -158,7 +167,7 @@ archivo registra los límites y, por turno, la fecha y el identificador del proc
 |---|---|---|
 | [cv_correccion.json](traces/cv_correccion.json) | Razonamiento multi-paso con corrección | preparar → evaluar (8) → evaluar (10) |
 | [cv_limite.json](traces/cv_limite.json) | Límite de intentos y autorización | preparar → evaluar (5, 5, 5) → pregunta; autorizar → evaluar (9) |
-| [cv_incompleto.json](traces/cv_incompleto.json) | Pide aclaraciones y continúa | preparar (incompleto) → pregunta; preparar → evaluar (5, 6, 6) → pregunta |
+| [cv_incompleto.json](traces/cv_incompleto.json) | Pide aclaraciones y continúa | preparar (incompleto) → pregunta; preparar → evaluar (6, 6, 6) → pregunta |
 | [cv_completo.json](traces/cv_completo.json) | Memoria entre procesos (`pid` distinto) | preparar → evaluar (10); luego responde sin herramientas |
 
 Fragmento resumido de `cv_correccion.json`:
@@ -178,9 +187,11 @@ Usuario: "Primero evaluá mi CV tal como está [...] Si no llega a 9, corregilo.
 
 - **`AsyncSqliteSaver`:** es la variante asíncrona de `SqliteSaver`. Se usa porque el grafo
   corre con `asyncio` y el `SqliteSaver` síncrono no admite `ainvoke`.
-- **`recursion_limit = 10`:** el peor ciclo (preparar, 3 evaluaciones y respuesta) ocupa 9
-  pasos. Cada mensaje del usuario tiene su propio presupuesto. Si se alcanza el límite, se
-  entrega la mejor versión y el hilo queda utilizable.
+- **`recursion_limit = 10`:** el ciclo normal (preparar, 3 evaluaciones y respuesta) ocupa 9
+  pasos, y cada mensaje del usuario tiene su propio presupuesto. Los caminos con pasos
+  extra, como reintentar un puesto, pueden alcanzar el límite: en ese caso se entrega la
+  mejor versión y se pregunta cómo seguir. La configuración rechaza un `MAX_INTENTOS`
+  que no quepa (`RECURSION_LIMIT >= 2 * MAX_INTENTOS + 4`).
 - **Límites en el código:** el máximo de intentos y la exigencia de una respuesta del
   usuario antes de autorizar más no dependen de que el modelo obedezca. Que esa respuesta
   sea un "sí" lo interpreta el modelo.
@@ -197,13 +208,17 @@ Usuario: "Primero evaluá mi CV tal como está [...] Si no llega a 9, corregilo.
 ## Limitaciones
 
 - Estructura, logros y redacción los juzga un LLM y pueden variar entre ejecuciones.
-- El encaje busca las palabras clave textualmente (ignora acentos y plurales), pero no
-  reconoce sinónimos: "pruebas" no cuenta como "Testing".
+- El encaje busca las palabras clave textualmente (ignora acentos y plurales). No reconoce
+  sinónimos ni otro orden ("REST API" no cuenta como "API REST"), y no entiende negaciones.
+- La mejor versión se elige por nota. Si corriges un dato y la nueva versión puntúa menos,
+  `--salida` y `/guardar` conservan la anterior: en ese caso copia el CV de la respuesta o
+  empieza con otro `thread_id`.
 - La detección de datos inventados depende del LLM. Conviene revisar el CV antes de usarlo.
 - Los pasos de "razonamiento" de la traza son la frase que el modelo escribe antes de cada
   herramienta, no su razonamiento interno.
 - Para un CV o puesto sin relación con el anterior conviene usar un `thread_id` nuevo.
-- `checkpoints.sqlite` y `salidas/` guardan en texto plano tus datos. Están excluidos de Git.
+- `checkpoints.sqlite`, `salidas/` y las trazas guardan tus datos en texto plano. Los dos
+  primeros están excluidos de Git; escribe las trazas con datos reales dentro de `salidas/`.
 
 ## Pruebas
 

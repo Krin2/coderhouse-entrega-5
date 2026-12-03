@@ -7,15 +7,15 @@
   "nota_minima": 9,
   "turnos": [
     {
-      "fecha": "2026-12-03T14:44:20-03:00",
-      "pid": 46316,
-      "usuario": "Quiero un CV ATS para Analista de Datos.\n\nCV (datos ficticios)\n\nNombre: Noa Muestra\nEmail: noa.muestra@example.com\n\nExperiencia:\n- Asistente administrativo, Comercio Inventado SRL, 2022 - 2025. Armaba planillas en Excel con\n  las ventas y atendía a proveedores.\n\nEducación:\n- Curso inicial de SQL, Instituto Imaginario, 2024.\n\nHabilidades: Excel, SQL básico",
+      "fecha": "2026-12-03T15:30:26-03:00",
+      "pid": 35516,
+      "usuario": "Quiero un CV ATS para Analista de Datos.\n\nCV (datos ficticios)\r\n\r\nNombre: Noa Muestra\r\nEmail: noa.muestra@example.com\r\n\r\nExperiencia:\r\n- Asistente administrativo, Comercio Inventado SRL, 2022 - 2025. Armaba planillas en Excel con\r\n  las ventas y atendía a proveedores.\r\n\r\nEducación:\r\n- Curso inicial de SQL, Instituto Imaginario, 2024.\r\n\r\nHabilidades: Excel, SQL básico",
       "pasos": [
         {
           "paso": 1,
           "nodo": "agente",
           "tipo": "accion",
-          "razonamiento": "",
+          "razonamiento": "Voy a validar los datos del CV y consultar los requisitos habituales del puesto de Analista de Datos antes de redactarlo.",
           "llamadas": [
             {
               "herramienta": "preparar_analisis",
@@ -31,7 +31,8 @@
                       "empresa": "Comercio Inventado SRL",
                       "periodo": "2022 - 2025",
                       "logros": [
-                        "Armaba planillas en Excel con las ventas y atendía a proveedores."
+                        "Armaba planillas en Excel con las ventas",
+                        "Atendía a proveedores"
                       ]
                     }
                   ],
@@ -80,12 +81,12 @@
           "paso": 3,
           "nodo": "agente",
           "tipo": "accion",
-          "razonamiento": "Voy a redactar el CV con la información aportada, sin añadir competencias no mencionadas, y evaluar su compatibilidad ATS para Analista de Datos.",
+          "razonamiento": "Con los datos validados, redactaré una versión ATS centrada en las tareas y habilidades que sí mencionaste y la evaluaré frente al puesto.",
           "llamadas": [
             {
               "herramienta": "evaluar_ats",
               "argumentos": {
-                "cv_ats": "Noa Muestra\nEmail: noa.muestra@example.com\n\nPERFIL PROFESIONAL\nAsistente administrativo con experiencia en preparación de planillas de ventas en Excel y atención a proveedores. Formación inicial en SQL y habilidades en Excel y SQL básico. Interés en aplicar estas herramientas al análisis y organización de datos.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Comercio Inventado SRL | 2022 - 2025\n- Preparación de planillas en Excel con información de ventas.\n- Atención a proveedores.\n\nEDUCACIÓN\nCurso inicial de SQL | Instituto Imaginario | 2024\n\nHABILIDADES\n- Excel\n- SQL básico"
+                "cv_ats": "Noa Muestra\nEmail: noa.muestra@example.com\n\nPERFIL PROFESIONAL\nAsistente administrativo con experiencia en la elaboración de planillas de ventas en Excel y atención a proveedores. Cuenta con conocimientos básicos de SQL y formación inicial en este lenguaje. Interés en desarrollarse en análisis de datos.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Comercio Inventado SRL\n2022 - 2025\n- Elaboración de planillas en Excel con información de ventas.\n- Atención a proveedores.\n\nEDUCACIÓN\nCurso inicial de SQL | Instituto Imaginario | 2024\n\nHABILIDADES\n- Excel\n- SQL básico"
               }
             }
           ]
@@ -98,9 +99,9 @@
           "resultado": {
             "nota": 5,
             "mejoras": [
-              "Agregar logros o resultados cuantificados solo si están respaldados por la experiencia real.",
-              "Precisar las tareas de preparación de planillas y atención a proveedores con detalles que ya pueda confirmar.",
-              "Incluir un teléfono o perfil profesional en línea si dispone de ellos."
+              "Añade resultados concretos y cuantificados a la experiencia, solo si están respaldados por datos reales.",
+              "Detalla, si corresponde, qué informes o tableros elaboraste y cómo comunicabas los hallazgos a otras áreas.",
+              "Incluye más contexto sobre las tareas de limpieza o transformación de datos, si formaron parte de tu experiencia."
             ],
             "desglose": {
               "encaje": 1,
@@ -125,12 +126,12 @@
           "paso": 5,
           "nodo": "agente",
           "tipo": "accion",
-          "razonamiento": "La primera evaluación señaló que faltan detalles de tareas; ajustaré la redacción solo con lo confirmado y volveré a medirla.",
+          "razonamiento": "La primera evaluación recomienda contextualizar mejor el trabajo con planillas, sin agregar resultados ni herramientas no mencionados. Haré una segunda versión con ese enfoque y la volveré a evaluar.",
           "llamadas": [
             {
               "herramienta": "evaluar_ats",
               "argumentos": {
-                "cv_ats": "Noa Muestra\nEmail: noa.muestra@example.com\n\nPERFIL PROFESIONAL\nAsistente administrativo con experiencia en organización de información de ventas mediante planillas de Excel y atención a proveedores. Cuenta con formación inicial en SQL y conocimientos de Excel y SQL básico. Interés en orientar su experiencia hacia el análisis de datos.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Comercio Inventado SRL | 2022 - 2025\n- Armado de planillas de Excel con datos de ventas.\n- Atención a proveedores.\n\nEDUCACIÓN\nCurso inicial de SQL | Instituto Imaginario | 2024\n\nHABILIDADES\n- Excel\n- SQL básico"
+                "cv_ats": "Noa Muestra\nEmail: noa.muestra@example.com\n\nPERFIL PROFESIONAL\nProfesional con experiencia como asistente administrativo, elaborando planillas de ventas en Excel y atendiendo a proveedores. Conocimientos básicos de SQL, adquiridos mediante un curso inicial. Interés en iniciar su desarrollo profesional en análisis de datos.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Comercio Inventado SRL\n2022 - 2025\n- Armado de planillas en Excel con datos de ventas.\n- Atención y comunicación con proveedores.\n\nEDUCACIÓN\nCurso inicial de SQL | Instituto Imaginario | 2024\n\nHABILIDADES\n- Excel\n- SQL básico"
               }
             }
           ]
@@ -143,9 +144,9 @@
           "resultado": {
             "nota": 5,
             "mejoras": [
-              "Añade resultados concretos y cifras únicamente si puedes respaldarlos con información real.",
-              "Si corresponde a tu experiencia, especifica qué procesos de limpieza o transformación realizabas en Excel.",
-              "Si corresponde, incluye ejemplos reales de tableros, informes o hallazgos comunicados a áreas de negocio."
+              "Añadir resultados cuantificados a la experiencia solo si están respaldados por datos reales.",
+              "Incluir ejemplos de limpieza o transformación de datos y elaboración de tableros únicamente si forman parte de la experiencia real.",
+              "Precisar cómo se comunicaban los hallazgos a las áreas de negocio, si esa actividad se realizó."
             ],
             "desglose": {
               "encaje": 1,
@@ -170,12 +171,12 @@
           "paso": 7,
           "nodo": "agente",
           "tipo": "accion",
-          "razonamiento": "La nota sigue limitada por la falta de información verificable sobre herramientas y resultados; haré el último ajuste posible sin inventar datos.",
+          "razonamiento": "La segunda evaluación mantiene la nota y señala que hacen falta logros o tareas más específicas, que no aparecen en los datos aportados. Haré el último ajuste posible sin inventar información y evaluaré esa versión.",
           "llamadas": [
             {
               "herramienta": "evaluar_ats",
               "argumentos": {
-                "cv_ats": "Noa Muestra\nEmail: noa.muestra@example.com\n\nPERFIL PROFESIONAL\nAsistente administrativo con experiencia en organización de información de ventas mediante planillas de Excel y atención a proveedores. Cuenta con formación inicial en SQL y conocimientos de Excel y SQL básico. Interés en orientar su experiencia hacia el análisis de datos.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Comercio Inventado SRL | 2022 - 2025\n- Armado de planillas de Excel con datos de ventas.\n- Atención a proveedores.\n\nEDUCACIÓN\nCurso inicial de SQL | Instituto Imaginario | 2024\n\nHABILIDADES\n- Excel\n- SQL básico"
+                "cv_ats": "Noa Muestra\nEmail: noa.muestra@example.com\n\nPERFIL PROFESIONAL\nAsistente administrativo con experiencia en la elaboración de planillas de ventas en Excel y en la atención a proveedores. Formación inicial en SQL y conocimientos básicos de este lenguaje. Interés en desarrollarse profesionalmente en análisis de datos.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Comercio Inventado SRL\n2022 - 2025\n- Elaboración de planillas en Excel con las ventas.\n- Atención a proveedores.\n\nEDUCACIÓN\nCurso inicial de SQL | Instituto Imaginario | 2024\n\nHABILIDADES\n- Excel\n- SQL básico"
               }
             }
           ]
@@ -188,9 +189,9 @@
           "resultado": {
             "nota": 5,
             "mejoras": [
-              "Incluir resultados concretos y cifras en la experiencia solo si están respaldados por información real.",
-              "Precisar qué tareas de limpieza, transformación o análisis de datos realizó, si corresponde.",
-              "Agregar ejemplos de tableros, informes o comunicación de hallazgos únicamente si formaron parte de su experiencia."
+              "Añadir resultados cuantificados a la experiencia solo si están respaldados por datos reales.",
+              "Incluir tareas de limpieza y transformación de datos si formaron parte del trabajo.",
+              "Incluir ejemplos de tableros, informes o comunicación de hallazgos únicamente si se realizaron."
             ],
             "desglose": {
               "encaje": 1,
@@ -215,20 +216,20 @@
           "paso": 9,
           "nodo": "agente",
           "tipo": "respuesta",
-          "contenido": "Noa Muestra\nEmail: noa.muestra@example.com\n\nPERFIL PROFESIONAL\nAsistente administrativo con experiencia en organización de información de ventas mediante planillas de Excel y atención a proveedores. Cuenta con formación inicial en SQL y conocimientos de Excel y SQL básico. Interés en orientar su experiencia hacia el análisis de datos.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Comercio Inventado SRL | 2022 - 2025\n- Armado de planillas de Excel con datos de ventas.\n- Atención a proveedores.\n\nEDUCACIÓN\nCurso inicial de SQL | Instituto Imaginario | 2024\n\nHABILIDADES\n- Excel\n- SQL básico\n\nNota ATS: 5/10. La nota refleja la información disponible; no agregué herramientas ni logros que no hayas mencionado.\n\n¿Quieres que hagamos 3 iteraciones más? Para mejorar el encaje, ¿tienes experiencia real con Python, Power BI, ETL, estadística, dashboards o KPI? También ayudaría conocer resultados concretos o más detalles de cómo trabajabas con los datos de ventas en Excel."
+          "contenido": "Noa Muestra\nEmail: noa.muestra@example.com\n\nPERFIL PROFESIONAL\nAsistente administrativo con experiencia en la elaboración de planillas de ventas en Excel y en la atención a proveedores. Formación inicial en SQL y conocimientos básicos de este lenguaje. Interés en desarrollarse profesionalmente en análisis de datos.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Comercio Inventado SRL\n2022 - 2025\n- Elaboración de planillas en Excel con las ventas.\n- Atención a proveedores.\n\nEDUCACIÓN\nCurso inicial de SQL | Instituto Imaginario | 2024\n\nHABILIDADES\n- Excel\n- SQL básico\n\nNota ATS: 5/10.\n\nPara mejorar la adaptación al puesto, podrías aportar ejemplos reales de resultados, limpieza o transformación de datos, informes o tableros. ¿Tienes experiencia con alguno de esos aspectos o con Python, Power BI, ETL, estadística o KPI? ¿Quieres que hagamos 3 iteraciones más con información adicional?"
         }
       ]
     },
     {
-      "fecha": "2026-12-03T14:44:43-03:00",
-      "pid": 45232,
+      "fecha": "2026-12-03T15:30:49-03:00",
+      "pid": 33096,
       "usuario": "Sí, hacé más iteraciones. Me olvidé de contar que en ese trabajo armé dashboards en Power BI con los KPI de ventas, que reduje de 2 días a 3 horas el informe mensual, y que usaba Python para un proceso ETL con estadística descriptiva.",
       "pasos": [
         {
           "paso": 1,
           "nodo": "agente",
           "tipo": "accion",
-          "razonamiento": "Voy a habilitar las iteraciones adicionales que autorizaste; después evaluaré una versión actualizada incorporando los logros y herramientas que acabas de aportar.",
+          "razonamiento": "Voy a habilitar la nueva tanda de evaluaciones que autorizaste; después incorporaré esos datos nuevos a una versión revisada y la evaluaré.",
           "llamadas": [
             {
               "herramienta": "autorizar_mas_iteraciones",
@@ -250,12 +251,12 @@
           "paso": 3,
           "nodo": "agente",
           "tipo": "accion",
-          "razonamiento": "Incorporé Power BI, los KPI de ventas, Python, ETL, estadística descriptiva y la mejora cuantificada del informe mensual; ahora evaluaré el CV actualizado.",
+          "razonamiento": "Ya está habilitada la tanda. Ahora evaluaré una versión que integra tu experiencia adicional con Power BI, KPI, Python, ETL y la mejora del tiempo del informe mensual.",
           "llamadas": [
             {
               "herramienta": "evaluar_ats",
               "argumentos": {
-                "cv_ats": "Noa Muestra\nEmail: noa.muestra@example.com\n\nPERFIL PROFESIONAL\nAsistente administrativo con experiencia en análisis y organización de datos de ventas. Elaboró dashboards de ventas en Power BI con KPI y utilizó Python para un proceso ETL y estadística descriptiva. Formación inicial en SQL y manejo de Excel. Redujo el tiempo de elaboración del informe mensual de 2 días a 3 horas.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Comercio Inventado SRL | 2022 - 2025\n- Armado de planillas en Excel con información de ventas.\n- Elaboración de dashboards en Power BI con KPI de ventas.\n- Uso de Python en un proceso ETL y aplicación de estadística descriptiva.\n- Reducción del tiempo de elaboración del informe mensual de 2 días a 3 horas.\n- Atención a proveedores.\n\nEDUCACIÓN\nCurso inicial de SQL | Instituto Imaginario | 2024\n\nHABILIDADES\n- Excel\n- SQL básico\n- Power BI\n- Python\n- ETL\n- Estadística descriptiva\n- Dashboards\n- KPI de ventas"
+                "cv_ats": "Noa Muestra\nEmail: noa.muestra@example.com\n\nPERFIL PROFESIONAL\nProfesional con experiencia en tareas administrativas y análisis de datos de ventas. Elaboración de dashboards en Power BI con KPI de ventas, automatización de un proceso ETL con Python y aplicación de estadística descriptiva. Redujo el tiempo de elaboración del informe mensual de 2 días a 3 horas. Formación inicial en SQL y conocimientos básicos de Excel.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Comercio Inventado SRL\n2022 - 2025\n- Elaboración de planillas en Excel con información de ventas y atención a proveedores.\n- Creación de dashboards en Power BI con KPI de ventas.\n- Uso de Python en un proceso ETL y aplicación de estadística descriptiva.\n- Reducción del tiempo de elaboración del informe mensual de 2 días a 3 horas.\n\nEDUCACIÓN\nCurso inicial de SQL | Instituto Imaginario | 2024\n\nHABILIDADES\n- Excel\n- SQL básico\n- Power BI\n- Python\n- ETL\n- Estadística descriptiva\n- Dashboards y KPI de ventas"
               }
             }
           ]
@@ -268,9 +269,9 @@
           "resultado": {
             "nota": 9,
             "mejoras": [
-              "Añadir cifras o resultados concretos para los dashboards y el proceso ETL, si están disponibles.",
-              "Precisar qué hallazgos de los informes comunicó a las áreas de negocio, si corresponde.",
-              "Incluir un teléfono o ubicación en el encabezado, si desea compartir esos datos."
+              "Añadir resultados cuantificados de la creación de dashboards o del proceso ETL, si se conocen.",
+              "Incluir ejemplos concretos de limpieza o transformación de datos, si formaron parte del trabajo.",
+              "Precisar cómo se comunicaban los hallazgos a las áreas de negocio, si corresponde."
             ],
             "desglose": {
               "encaje": 4,
@@ -288,7 +289,7 @@
           "paso": 5,
           "nodo": "agente",
           "tipo": "respuesta",
-          "contenido": "Noa Muestra\nEmail: noa.muestra@example.com\n\nPERFIL PROFESIONAL\nAsistente administrativo con experiencia en análisis y organización de datos de ventas. Elaboró dashboards de ventas en Power BI con KPI y utilizó Python para un proceso ETL y estadística descriptiva. Formación inicial en SQL y manejo de Excel. Redujo el tiempo de elaboración del informe mensual de 2 días a 3 horas.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Comercio Inventado SRL | 2022 - 2025\n- Armado de planillas en Excel con información de ventas.\n- Elaboración de dashboards en Power BI con KPI de ventas.\n- Uso de Python en un proceso ETL y aplicación de estadística descriptiva.\n- Reducción del tiempo de elaboración del informe mensual de 2 días a 3 horas.\n- Atención a proveedores.\n\nEDUCACIÓN\nCurso inicial de SQL | Instituto Imaginario | 2024\n\nHABILIDADES\n- Excel\n- SQL básico\n- Power BI\n- Python\n- ETL\n- Estadística descriptiva\n- Dashboards\n- KPI de ventas\n\nNota ATS: 9/10."
+          "contenido": "Noa Muestra\nEmail: noa.muestra@example.com\n\nPERFIL PROFESIONAL\nProfesional con experiencia en tareas administrativas y análisis de datos de ventas. Elaboración de dashboards en Power BI con KPI de ventas, automatización de un proceso ETL con Python y aplicación de estadística descriptiva. Redujo el tiempo de elaboración del informe mensual de 2 días a 3 horas. Formación inicial en SQL y conocimientos básicos de Excel.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Comercio Inventado SRL\n2022 - 2025\n- Elaboración de planillas en Excel con información de ventas y atención a proveedores.\n- Creación de dashboards en Power BI con KPI de ventas.\n- Uso de Python en un proceso ETL y aplicación de estadística descriptiva.\n- Reducción del tiempo de elaboración del informe mensual de 2 días a 3 horas.\n\nEDUCACIÓN\nCurso inicial de SQL | Instituto Imaginario | 2024\n\nHABILIDADES\n- Excel\n- SQL básico\n- Power BI\n- Python\n- ETL\n- Estadística descriptiva\n- Dashboards y KPI de ventas\n\nNota ATS: 9/10."
         }
       ]
     }

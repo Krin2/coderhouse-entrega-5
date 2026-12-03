@@ -7,15 +7,15 @@
   "nota_minima": 9,
   "turnos": [
     {
-      "fecha": "2026-12-03T14:43:53-03:00",
-      "pid": 10544,
+      "fecha": "2026-12-03T15:29:50-03:00",
+      "pid": 13408,
       "usuario": "Armame un CV ATS para Analista de Datos.\n\nCV (datos ficticios)\r\n\r\nNombre: Sam Prueba\r\n\r\nMe interesa trabajar con datos. Sé usar Excel y algo de SQL.",
       "pasos": [
         {
           "paso": 1,
           "nodo": "agente",
           "tipo": "accion",
-          "razonamiento": "Voy a validar los datos que compartiste y consultar los requisitos del puesto de Analista de Datos antes de redactar el CV.",
+          "razonamiento": "Voy a validar los datos que compartiste y consultar los requisitos habituales del puesto de Analista de Datos antes de redactar el CV.",
           "llamadas": [
             {
               "herramienta": "preparar_analisis",
@@ -29,7 +29,7 @@
                   "educacion": [],
                   "habilidades": [
                     "Excel",
-                    "SQL"
+                    "SQL (algo)"
                   ]
                 },
                 "puesto": "Analista de Datos"
@@ -54,20 +54,20 @@
           "paso": 3,
           "nodo": "agente",
           "tipo": "respuesta",
-          "contenido": "Para completar el CV ATS, necesito que me indiques:\n\n- Un dato de contacto: email o teléfono.\n- Al menos una de estas opciones: experiencia laboral (cargo, empresa, período y tareas/logros) o estudios/cursos relacionados.\n\nSi no tienes experiencia laboral ni estudios/cursos, dímelo también; no agregaré información que no hayas mencionado."
+          "contenido": "Para armar el CV ATS necesito completar estos datos:\n\n- Un medio de contacto: correo electrónico o teléfono.\n- Al menos uno de estos apartados: experiencia laboral o educación. Puedes incluir trabajos, prácticas, proyectos, estudios o cursos relacionados, con el cargo o nombre, fechas si las recuerdas y tareas/logros."
         }
       ]
     },
     {
-      "fecha": "2026-12-03T14:44:00-03:00",
-      "pid": 22424,
+      "fecha": "2026-12-03T15:30:01-03:00",
+      "pid": 34824,
       "usuario": "Mi email es sam.prueba@example.com. Trabajé como asistente administrativo en Distribuidora Ficticia de 2021 a 2025, armando reportes semanales de ventas en Excel. Estudié el secundario completo. Habilidades: Excel, SQL básico.",
       "pasos": [
         {
           "paso": 1,
           "nodo": "agente",
           "tipo": "accion",
-          "razonamiento": "Con los datos nuevos, vuelvo a validar el CV y los requisitos de Analista de Datos para ver si ya puedo redactarlo.",
+          "razonamiento": "Con la información nueva, vuelvo a validar los datos y requisitos del puesto para confirmar si ya puedo redactar el CV.",
           "llamadas": [
             {
               "herramienta": "preparar_analisis",
@@ -81,9 +81,9 @@
                     {
                       "puesto": "Asistente administrativo",
                       "empresa": "Distribuidora Ficticia",
-                      "periodo": "2021 a 2025",
+                      "periodo": "2021 - 2025",
                       "logros": [
-                        "Armando reportes semanales de ventas en Excel."
+                        "Armando reportes semanales de ventas en Excel"
                       ]
                     }
                   ],
@@ -132,12 +132,12 @@
           "paso": 3,
           "nodo": "agente",
           "tipo": "accion",
-          "razonamiento": "Ya tengo los datos mínimos y las palabras clave del puesto. Redactaré el CV sin atribuirte herramientas o tareas que no mencionaste y lo evaluaré para ATS.",
+          "razonamiento": "Ya validé los datos y tengo las palabras clave del puesto. Redactaré una versión basada únicamente en lo que compartiste y la evaluaré para ATS.",
           "llamadas": [
             {
               "herramienta": "evaluar_ats",
               "argumentos": {
-                "cv_ats": "Sam Prueba\nEmail: sam.prueba@example.com\n\nPERFIL PROFESIONAL\nInterés en desarrollarse en el área de análisis de datos. Experiencia como asistente administrativo elaborando reportes semanales de ventas en Excel. Conocimientos de Excel y SQL básico.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Distribuidora Ficticia | 2021–2025\n- Elaboración de reportes semanales de ventas en Excel.\n\nEDUCACIÓN\nSecundario completo\n\nHABILIDADES TÉCNICAS\n- Excel\n- SQL básico"
+                "cv_ats": "Sam Prueba\nCorreo: sam.prueba@example.com\n\nPERFIL PROFESIONAL\nPerfil interesado en desarrollarse en análisis de datos. Cuenta con experiencia en la elaboración de reportes semanales de ventas utilizando Excel y conocimientos básicos de SQL.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Distribuidora Ficticia\n2021 - 2025\n- Elaboración de reportes semanales de ventas en Excel.\n\nEDUCACIÓN\nSecundario completo\n\nHABILIDADES TÉCNICAS\n- Excel\n- SQL básico"
               }
             }
           ]
@@ -148,16 +148,16 @@
           "tipo": "observacion",
           "herramienta": "evaluar_ats",
           "resultado": {
-            "nota": 5,
+            "nota": 6,
             "mejoras": [
-              "Agrega resultados cuantificados de los reportes, si puedes respaldarlos con datos reales.",
-              "Aclara qué tareas realizabas con los reportes semanales y qué decisiones o áreas apoyaban.",
-              "Incluye limpieza y transformación de datos, tableros o comunicación de hallazgos solo si tienes experiencia real en esas actividades."
+              "Añadir resultados cuantificados a la experiencia solo si se conocen, como el volumen de reportes o el tiempo ahorrado.",
+              "Incluir ejemplos concretos de limpieza o transformación de datos y comunicación de hallazgos únicamente si forman parte de la experiencia real.",
+              "Precisar las funciones realizadas al elaborar los reportes, sin atribuir tareas que no aparecen en el texto original."
             ],
             "desglose": {
               "encaje": 1,
               "estructura": 2,
-              "logros": 0,
+              "logros": 1,
               "redaccion": 2
             },
             "palabras_clave_ausentes": [
@@ -169,7 +169,7 @@
               "KPI"
             ],
             "intento": 1,
-            "mejor_nota": 5,
+            "mejor_nota": 6,
             "siguiente_paso": "No respondas todavía: quedan 2 intentos. Aplica las mejoras posibles y vuelve a llamar a evaluar_ats. Agrega una palabra clave ausente solo si el texto del usuario la respalda; nunca inventes datos."
           }
         },
@@ -177,12 +177,12 @@
           "paso": 5,
           "nodo": "agente",
           "tipo": "accion",
-          "razonamiento": "La primera evaluación quedó por debajo de 9. Ajustaré el perfil y la redacción para resaltar mejor la experiencia real con reportes y análisis en Excel, sin añadir responsabilidades no confirmadas.",
+          "razonamiento": "La primera evaluación dio 6/10. Ajustaré el perfil y la redacción para destacar mejor la experiencia relevante, sin añadir funciones ni herramientas no mencionadas, y volveré a evaluar.",
           "llamadas": [
             {
               "herramienta": "evaluar_ats",
               "argumentos": {
-                "cv_ats": "Sam Prueba\nEmail: sam.prueba@example.com\n\nPERFIL PROFESIONAL\nPerfil administrativo con experiencia en elaboración de reportes semanales de ventas en Excel e interés en desarrollarse como Analista de Datos. Manejo de Excel y conocimientos básicos de SQL.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Distribuidora Ficticia | 2021–2025\n- Elaboración de reportes semanales de ventas utilizando Excel.\n\nEDUCACIÓN\nSecundario completo\n\nHABILIDADES TÉCNICAS\n- Excel\n- SQL básico"
+                "cv_ats": "Sam Prueba\nCorreo electrónico: sam.prueba@example.com\n\nPERFIL PROFESIONAL\nPerfil orientado al análisis de datos, con experiencia como asistente administrativo en la elaboración de reportes semanales de ventas en Excel. Conocimientos básicos de SQL e interés en desarrollarse como Analista de Datos.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Distribuidora Ficticia\n2021 - 2025\n- Elaboración de reportes semanales de ventas utilizando Excel.\n\nEDUCACIÓN\nSecundario completo\n\nHABILIDADES TÉCNICAS\n- Excel\n- SQL básico"
               }
             }
           ]
@@ -195,9 +195,9 @@
           "resultado": {
             "nota": 6,
             "mejoras": [
-              "Agregar cifras o resultados verificables a la experiencia, si están disponibles.",
-              "Incluir ejemplos de limpieza y transformación de datos solo si formaron parte de las tareas realizadas.",
-              "Añadir ejemplos de comunicación de hallazgos a áreas de negocio solo si ocurrieron."
+              "Incluir resultados cuantificados de los reportes, si se cuenta con ellos, sin atribuir cifras no mencionadas.",
+              "Añadir ejemplos de limpieza o transformación de datos únicamente si forman parte de la experiencia real.",
+              "Precisar cómo se comunicaban los hallazgos a las áreas de negocio, si esa actividad se realizaba."
             ],
             "desglose": {
               "encaje": 1,
@@ -222,12 +222,12 @@
           "paso": 7,
           "nodo": "agente",
           "tipo": "accion",
-          "razonamiento": "La segunda versión obtuvo 6. Haré un último ajuste de estructura y palabras del puesto que sí están respaldadas por lo que compartiste, y la evaluaré.",
+          "razonamiento": "La segunda versión sigue en 6/10. Haré un último ajuste de estructura y términos relevantes que sí están respaldados por tus datos, y la evaluaré una vez más.",
           "llamadas": [
             {
               "herramienta": "evaluar_ats",
               "argumentos": {
-                "cv_ats": "Sam Prueba\nEmail: sam.prueba@example.com\n\nPERFIL PROFESIONAL\nAsistente administrativo con experiencia en reportes semanales de ventas mediante Excel. Interés en desarrollarse como Analista de Datos. Manejo de Excel y conocimientos básicos de SQL.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Distribuidora Ficticia | 2021–2025\n- Armado de reportes semanales de ventas en Excel.\n\nEDUCACIÓN\nSecundario completo\n\nHABILIDADES TÉCNICAS\n- Excel\n- SQL básico\n- Elaboración de reportes de ventas"
+                "cv_ats": "Sam Prueba\nCorreo electrónico: sam.prueba@example.com\n\nOBJETIVO PROFESIONAL\nAnalista de Datos\n\nPERFIL PROFESIONAL\nExperiencia en tareas administrativas y elaboración de reportes semanales de ventas con Excel. Conocimientos básicos de SQL e interés en el análisis de datos y en desarrollarse profesionalmente como Analista de Datos.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Distribuidora Ficticia\n2021 - 2025\n- Armado de reportes semanales de ventas en Excel.\n\nEDUCACIÓN\nSecundario completo\n\nHABILIDADES TÉCNICAS\n- Excel\n- SQL básico"
               }
             }
           ]
@@ -240,9 +240,9 @@
           "resultado": {
             "nota": 6,
             "mejoras": [
-              "Añadir cifras verificables sobre el volumen de reportes o resultados obtenidos, si se conocen.",
-              "Incluir ejemplos de limpieza o transformación de datos y construcción de tableros solo si forman parte de la experiencia real.",
-              "Precisar cómo se comunicaban los hallazgos a las áreas de negocio, si correspondía."
+              "Incluir resultados cuantificados de los reportes o del trabajo, si se conocen.",
+              "Añadir ejemplos de limpieza y transformación de datos solo si forman parte de la experiencia real.",
+              "Agregar herramientas o habilidades de tableros e informes únicamente si se dominan."
             ],
             "desglose": {
               "encaje": 1,
@@ -267,7 +267,7 @@
           "paso": 9,
           "nodo": "agente",
           "tipo": "respuesta",
-          "contenido": "Sam Prueba\nEmail: sam.prueba@example.com\n\nPERFIL PROFESIONAL\nAsistente administrativo con experiencia en reportes semanales de ventas mediante Excel. Interés en desarrollarse como Analista de Datos. Manejo de Excel y conocimientos básicos de SQL.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Distribuidora Ficticia | 2021–2025\n- Armado de reportes semanales de ventas en Excel.\n\nEDUCACIÓN\nSecundario completo\n\nHABILIDADES TÉCNICAS\n- Excel\n- SQL básico\n- Elaboración de reportes de ventas\n\nNota ATS: 6/10.\n\n¿Quieres que hagamos 3 iteraciones más? Si tienes experiencia real con Python, Power BI, ETL, estadística, dashboards o KPI, dime cuáles para incorporarla sin inventar información."
+          "contenido": "Sam Prueba\nCorreo electrónico: sam.prueba@example.com\n\nOBJETIVO PROFESIONAL\nAnalista de Datos\n\nPERFIL PROFESIONAL\nExperiencia en tareas administrativas y elaboración de reportes semanales de ventas con Excel. Conocimientos básicos de SQL e interés en el análisis de datos y en desarrollarse profesionalmente como Analista de Datos.\n\nEXPERIENCIA LABORAL\nAsistente administrativo | Distribuidora Ficticia\n2021 - 2025\n- Armado de reportes semanales de ventas en Excel.\n\nEDUCACIÓN\nSecundario completo\n\nHABILIDADES TÉCNICAS\n- Excel\n- SQL básico\n\nNota ATS: 6/10.\n\nPara fortalecerlo, ¿tienes experiencia real con Python, Power BI, ETL, estadística, dashboards o KPI? También ayudarían resultados concretos de tus reportes, si los conoces. ¿Quieres que hagamos tres iteraciones más si puedes aportar alguno de esos datos?"
         }
       ]
     }

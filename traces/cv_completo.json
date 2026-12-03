@@ -7,15 +7,15 @@
   "nota_minima": 9,
   "turnos": [
     {
-      "fecha": "2026-12-03T14:43:35-03:00",
-      "pid": 42248,
+      "fecha": "2026-12-03T15:29:27-03:00",
+      "pid": 17240,
       "usuario": "Quiero un CV ATS para el puesto de Desarrollador Backend Python.\n\nCV (datos ficticios)\r\n\r\nNombre: Alex Ejemplo\r\nEmail: alex.ejemplo@example.com\r\nTeléfono: +00 000 0000\r\n\r\nPerfil: Hago programas en Python desde hace unos años y me gusta el backend.\r\n\r\nExperiencia:\r\n- Programador, Empresa Ficticia SA, 2022 - 2025. Hice APIs con FastAPI para el área de ventas.\r\n  Pasé consultas lentas a PostgreSQL optimizado y el tiempo de respuesta bajó de 4 s a 800 ms.\r\n  Escribí tests con Pytest. Usábamos Docker y Git.\r\n- Soporte técnico, Comercio Inventado SRL, 2020 - 2022. Atendía unos 30 tickets por semana y\r\n  armé scripts en Python que ahorraban 5 horas semanales.\r\n\r\nEducación:\r\n- Tecnicatura en Programación, Instituto Imaginario, 2019 - 2021.\r\n\r\nHabilidades: Python, FastAPI, SQL, PostgreSQL, Docker, Git, Pytest, API REST",
       "pasos": [
         {
           "paso": 1,
           "nodo": "agente",
           "tipo": "accion",
-          "razonamiento": "Voy a validar los datos del CV y consultar los requisitos habituales del puesto de Desarrollador Backend Python antes de redactarlo.",
+          "razonamiento": "Voy a validar los datos del CV y obtener los requisitos y palabras clave para Desarrollador Backend Python antes de redactarlo.",
           "llamadas": [
             {
               "herramienta": "preparar_analisis",
@@ -96,12 +96,12 @@
           "paso": 3,
           "nodo": "agente",
           "tipo": "accion",
-          "razonamiento": "Con los requisitos y palabras clave validados, redactaré el CV en texto plano y lo evaluaré para comprobar su adecuación ATS.",
+          "razonamiento": "Con los requisitos identificados, redactaré el CV en texto plano y lo evaluaré para comprobar su ajuste ATS.",
           "llamadas": [
             {
               "herramienta": "evaluar_ats",
               "argumentos": {
-                "cv_ats": "Alex Ejemplo\nDesarrollador Backend Python\nEmail: alex.ejemplo@example.com\nTeléfono: +00 000 0000\n\nPERFIL PROFESIONAL\nDesarrollador Backend Python con experiencia creando APIs REST con FastAPI, optimizando consultas en PostgreSQL y escribiendo pruebas con Pytest. Experiencia utilizando Docker y Git, además de automatizar tareas de soporte mediante scripts en Python.\n\nEXPERIENCIA PROFESIONAL\nProgramador | Empresa Ficticia SA\n2022 - 2025\n- Desarrollé APIs con FastAPI para el área de ventas.\n- Optimicé consultas en PostgreSQL y reduje el tiempo de respuesta de 4 s a 800 ms.\n- Escribí pruebas con Pytest y trabajé con Docker y Git.\n\nSoporte técnico | Comercio Inventado SRL\n2020 - 2022\n- Atendí aproximadamente 30 tickets por semana.\n- Automaticé tareas con scripts en Python, ahorrando 5 horas semanales.\n\nEDUCACIÓN\nTecnicatura en Programación | Instituto Imaginario | 2019 - 2021\n\nHABILIDADES TÉCNICAS\nPython, FastAPI, API REST, SQL, PostgreSQL, Pytest, Docker, Git"
+                "cv_ats": "Alex Ejemplo\nDesarrollador Backend Python\nEmail: alex.ejemplo@example.com\nTeléfono: +00 000 0000\n\nPERFIL PROFESIONAL\nDesarrollador Backend Python con experiencia creando APIs REST con FastAPI, optimizando consultas en PostgreSQL y escribiendo pruebas con Pytest. Experiencia usando Docker y Git, y desarrollando scripts en Python para automatizar tareas y mejorar tiempos de respuesta.\n\nEXPERIENCIA PROFESIONAL\n\nProgramador | Empresa Ficticia SA\n2022 - 2025\n- Desarrollé APIs REST con FastAPI para el área de ventas.\n- Optimicé consultas en PostgreSQL y reduje el tiempo de respuesta de 4 segundos a 800 milisegundos.\n- Escribí pruebas automatizadas con Pytest y trabajé con Docker y Git.\n\nSoporte técnico | Comercio Inventado SRL\n2020 - 2022\n- Atendí aproximadamente 30 tickets por semana.\n- Creé scripts en Python que ahorraban 5 horas semanales.\n\nEDUCACIÓN\nTecnicatura en Programación | Instituto Imaginario\n2019 - 2021\n\nHABILIDADES TÉCNICAS\nPython, FastAPI, API REST, SQL, PostgreSQL, Pytest, Docker, Git"
               }
             }
           ]
@@ -130,20 +130,20 @@
           "paso": 5,
           "nodo": "agente",
           "tipo": "respuesta",
-          "contenido": "Alex Ejemplo\nDesarrollador Backend Python\nEmail: alex.ejemplo@example.com\nTeléfono: +00 000 0000\n\nPERFIL PROFESIONAL\nDesarrollador Backend Python con experiencia creando APIs REST con FastAPI, optimizando consultas en PostgreSQL y escribiendo pruebas con Pytest. Experiencia utilizando Docker y Git, además de automatizar tareas de soporte mediante scripts en Python.\n\nEXPERIENCIA PROFESIONAL\nProgramador | Empresa Ficticia SA\n2022 - 2025\n- Desarrollé APIs con FastAPI para el área de ventas.\n- Optimicé consultas en PostgreSQL y reduje el tiempo de respuesta de 4 s a 800 ms.\n- Escribí pruebas con Pytest y trabajé con Docker y Git.\n\nSoporte técnico | Comercio Inventado SRL\n2020 - 2022\n- Atendí aproximadamente 30 tickets por semana.\n- Automaticé tareas con scripts en Python, ahorrando 5 horas semanales.\n\nEDUCACIÓN\nTecnicatura en Programación | Instituto Imaginario | 2019 - 2021\n\nHABILIDADES TÉCNICAS\nPython, FastAPI, API REST, SQL, PostgreSQL, Pytest, Docker, Git\n\nNota ATS: 10/10."
+          "contenido": "Alex Ejemplo\nDesarrollador Backend Python\nEmail: alex.ejemplo@example.com\nTeléfono: +00 000 0000\n\nPERFIL PROFESIONAL\nDesarrollador Backend Python con experiencia creando APIs REST con FastAPI, optimizando consultas en PostgreSQL y escribiendo pruebas con Pytest. Experiencia usando Docker y Git, y desarrollando scripts en Python para automatizar tareas y mejorar tiempos de respuesta.\n\nEXPERIENCIA PROFESIONAL\n\nProgramador | Empresa Ficticia SA\n2022 - 2025\n- Desarrollé APIs REST con FastAPI para el área de ventas.\n- Optimicé consultas en PostgreSQL y reduje el tiempo de respuesta de 4 segundos a 800 milisegundos.\n- Escribí pruebas automatizadas con Pytest y trabajé con Docker y Git.\n\nSoporte técnico | Comercio Inventado SRL\n2020 - 2022\n- Atendí aproximadamente 30 tickets por semana.\n- Creé scripts en Python que ahorraban 5 horas semanales.\n\nEDUCACIÓN\nTecnicatura en Programación | Instituto Imaginario\n2019 - 2021\n\nHABILIDADES TÉCNICAS\nPython, FastAPI, API REST, SQL, PostgreSQL, Pytest, Docker, Git\n\nNota ATS: 10/10"
         }
       ]
     },
     {
-      "fecha": "2026-12-03T14:43:47-03:00",
-      "pid": 14064,
+      "fecha": "2026-12-03T15:29:42-03:00",
+      "pid": 29920,
       "usuario": "¿Qué cambiaste en la última versión y qué nota sacó?",
       "pasos": [
         {
           "paso": 1,
           "nodo": "agente",
           "tipo": "respuesta",
-          "contenido": "En la última versión reformulé el perfil para destacar la experiencia relevante para backend y organicé el contenido en secciones claras. También precisé los logros, por ejemplo, la mejora del tiempo de respuesta de 4 s a 800 ms y el ahorro de 5 horas semanales con scripts en Python. No agregué datos nuevos.\n\nLa nota obtenida fue **10/10**."
+          "contenido": "Cambié la redacción del perfil y de las tareas para hacerlas más claras y enfocadas en el puesto. También destaqué las APIs REST, las pruebas automatizadas y los resultados medibles: la reducción del tiempo de respuesta de 4 segundos a 800 milisegundos y el ahorro de 5 horas semanales.\n\nLa última versión obtuvo **10/10** en la evaluación ATS."
         }
       ]
     }
