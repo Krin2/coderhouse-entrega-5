@@ -1,0 +1,158 @@
+{
+  "thread_id": "demo-correccion",
+  "modelo": "gpt-6-luna",
+  "modelo_evaluador": "gpt-6-luna",
+  "recursion_limit": 10,
+  "turnos": [
+    {
+      "usuario": "Primero evaluá mi CV tal como está, sin cambiarlo, para el puesto de Desarrollador Backend Python. Si no llega a 9, corregilo.\n\nCV (datos ficticios)\n\nNombre: Alex Ejemplo\nEmail: alex.ejemplo@example.com\nTeléfono: +00 000 0000\n\nPerfil: Hago programas en Python desde hace unos años y me gusta el backend.\n\nExperiencia:\n- Programador, Empresa Ficticia SA, 2022 - 2025. Hice APIs con FastAPI para el área de ventas.\n  Pasé consultas lentas a PostgreSQL optimizado y el tiempo de respuesta bajó de 4 s a 800 ms.\n  Escribí tests con Pytest. Usábamos Docker y Git.\n- Soporte técnico, Comercio Inventado SRL, 2020 - 2022. Atendía unos 30 tickets por semana y\n  armé scripts en Python que ahorraban 5 horas semanales.\n\nEducación:\n- Tecnicatura en Programación, Instituto Imaginario, 2019 - 2021.\n\nHabilidades: Python, FastAPI, SQL, PostgreSQL, Docker, Git, Pytest, API REST",
+      "pasos": [
+        {
+          "paso": 1,
+          "nodo": "agente",
+          "tipo": "accion",
+          "razonamiento": "Primero validaré los datos del CV y los requisitos del puesto; después evaluaré el texto original sin modificarlo.",
+          "llamadas": [
+            {
+              "herramienta": "preparar_analisis",
+              "argumentos": {
+                "datos_cv": {
+                  "nombre": "Alex Ejemplo",
+                  "email": "alex.ejemplo@example.com",
+                  "telefono": "+00 000 0000",
+                  "resumen": "Hago programas en Python desde hace unos años y me gusta el backend.",
+                  "experiencia": [
+                    {
+                      "puesto": "Programador",
+                      "empresa": "Empresa Ficticia SA",
+                      "periodo": "2022 - 2025",
+                      "logros": [
+                        "Hice APIs con FastAPI para el área de ventas.",
+                        "Pasé consultas lentas a PostgreSQL optimizado y el tiempo de respuesta bajó de 4 s a 800 ms.",
+                        "Escribí tests con Pytest. Usábamos Docker y Git."
+                      ]
+                    },
+                    {
+                      "puesto": "Soporte técnico",
+                      "empresa": "Comercio Inventado SRL",
+                      "periodo": "2020 - 2022",
+                      "logros": [
+                        "Atendía unos 30 tickets por semana y armé scripts en Python que ahorraban 5 horas semanales."
+                      ]
+                    }
+                  ],
+                  "educacion": [
+                    "Tecnicatura en Programación, Instituto Imaginario, 2019 - 2021."
+                  ],
+                  "habilidades": [
+                    "Python",
+                    "FastAPI",
+                    "SQL",
+                    "PostgreSQL",
+                    "Docker",
+                    "Git",
+                    "Pytest",
+                    "API REST"
+                  ]
+                },
+                "puesto": "Desarrollador Backend Python"
+              }
+            }
+          ]
+        },
+        {
+          "paso": 2,
+          "nodo": "tools",
+          "tipo": "observacion",
+          "herramienta": "preparar_analisis",
+          "resultado": {
+            "estado": "listo",
+            "requisitos": {
+              "nombre": "Desarrollador Backend Python",
+              "palabras_clave": [
+                "Python",
+                "FastAPI",
+                "SQL",
+                "PostgreSQL",
+                "Docker",
+                "Git",
+                "API REST",
+                "Pytest"
+              ],
+              "requisitos": [
+                "Experiencia desarrollando y manteniendo APIs",
+                "Modelado y consulta de bases de datos relacionales",
+                "Pruebas automatizadas",
+                "Logros cuantificados en la experiencia laboral"
+              ]
+            }
+          }
+        },
+        {
+          "paso": 3,
+          "nodo": "agente",
+          "tipo": "accion",
+          "razonamiento": "Los datos están completos. Ahora evaluaré literalmente el CV que compartiste, sin editarlo.",
+          "llamadas": [
+            {
+              "herramienta": "evaluar_ats",
+              "argumentos": {
+                "cv_ats": "CV (datos ficticios)\n\nNombre: Alex Ejemplo\nEmail: alex.ejemplo@example.com\nTeléfono: +00 000 0000\n\nPerfil: Hago programas en Python desde hace unos años y me gusta el backend.\n\nExperiencia:\n- Programador, Empresa Ficticia SA, 2022 - 2025. Hice APIs con FastAPI para el área de ventas.\n  Pasé consultas lentas a PostgreSQL optimizado y el tiempo de respuesta bajó de 4 s a 800 ms.\n  Escribí tests con Pytest. Usábamos Docker y Git.\n- Soporte técnico, Comercio Inventado SRL, 2020 - 2022. Atendía unos 30 tickets por semana y\n  armé scripts en Python que ahorraban 5 horas semanales.\n\nEducación:\n- Tecnicatura en Programación, Instituto Imaginario, 2019 - 2021.\n\nHabilidades: Python, FastAPI, SQL, PostgreSQL, Docker, Git, Pytest, API REST"
+              }
+            }
+          ]
+        },
+        {
+          "paso": 4,
+          "nodo": "tools",
+          "tipo": "observacion",
+          "herramienta": "evaluar_ats",
+          "resultado": {
+            "nota": 8,
+            "mejoras": [
+              "Reemplazá «Hice» y «me gusta» por una redacción profesional y directa.",
+              "Organizá el contenido en secciones ATS claras, como Perfil, Experiencia, Educación y Habilidades.",
+              "Describí con más precisión el modelado y las consultas de bases de datos relacionales, solo si refleja tu experiencia."
+            ],
+            "intento": 1,
+            "mejor_nota": 8,
+            "siguiente_paso": "Aplica las mejoras sin inventar datos y vuelve a evaluar."
+          }
+        },
+        {
+          "paso": 5,
+          "nodo": "agente",
+          "tipo": "accion",
+          "razonamiento": "La nota es 8. Prepararé una versión más clara y profesional, sin añadir experiencia ni habilidades no mencionadas, y la volveré a evaluar.",
+          "llamadas": [
+            {
+              "herramienta": "evaluar_ats",
+              "argumentos": {
+                "cv_ats": "Nombre: Alex Ejemplo\nEmail: alex.ejemplo@example.com\nTeléfono: +00 000 0000\n\nPERFIL PROFESIONAL\nDesarrollador Backend Python con experiencia creando APIs REST con FastAPI, optimizando consultas en PostgreSQL y escribiendo pruebas con Pytest. Experiencia utilizando Docker y Git.\n\nEXPERIENCIA PROFESIONAL\n\nProgramador | Empresa Ficticia SA | 2022 - 2025\n- Desarrollé APIs con FastAPI para el área de ventas.\n- Optimicé consultas en PostgreSQL y reduje el tiempo de respuesta de 4 segundos a 800 milisegundos.\n- Escribí pruebas con Pytest y trabajé con Docker y Git.\n\nSoporte técnico | Comercio Inventado SRL | 2020 - 2022\n- Atendí aproximadamente 30 tickets por semana.\n- Desarrollé scripts en Python que ahorraban 5 horas semanales.\n\nEDUCACIÓN\nTecnicatura en Programación | Instituto Imaginario | 2019 - 2021\n\nHABILIDADES TÉCNICAS\nPython, FastAPI, API REST, SQL, PostgreSQL, Pytest, Docker, Git"
+              }
+            }
+          ]
+        },
+        {
+          "paso": 6,
+          "nodo": "tools",
+          "tipo": "observacion",
+          "herramienta": "evaluar_ats",
+          "resultado": {
+            "nota": 10,
+            "mejoras": [],
+            "intento": 2,
+            "mejor_nota": 10,
+            "siguiente_paso": "Nota suficiente: entrega este CV ATS al usuario."
+          }
+        },
+        {
+          "paso": 7,
+          "nodo": "agente",
+          "tipo": "respuesta",
+          "contenido": "El CV original obtuvo una nota de 8/10. Como no llegaba a 9, lo corregí y evalué nuevamente: la versión optimizada obtuvo 10/10.\n\nNombre: Alex Ejemplo\nEmail: alex.ejemplo@example.com\nTeléfono: +00 000 0000\n\nPERFIL PROFESIONAL\nDesarrollador Backend Python con experiencia creando APIs REST con FastAPI, optimizando consultas en PostgreSQL y escribiendo pruebas con Pytest. Experiencia utilizando Docker y Git.\n\nEXPERIENCIA PROFESIONAL\n\nProgramador | Empresa Ficticia SA | 2022 - 2025\n- Desarrollé APIs con FastAPI para el área de ventas.\n- Optimicé consultas en PostgreSQL y reduje el tiempo de respuesta de 4 segundos a 800 milisegundos.\n- Escribí pruebas con Pytest y trabajé con Docker y Git.\n\nSoporte técnico | Comercio Inventado SRL | 2020 - 2022\n- Atendí aproximadamente 30 tickets por semana.\n- Desarrollé scripts en Python que ahorraban 5 horas semanales.\n\nEDUCACIÓN\nTecnicatura en Programación | Instituto Imaginario | 2019 - 2021\n\nHABILIDADES TÉCNICAS\nPython, FastAPI, API REST, SQL, PostgreSQL, Pytest, Docker, Git"
+        }
+      ]
+    }
+  ]
+}
