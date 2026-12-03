@@ -127,6 +127,28 @@ async def test_excepcion_en_herramienta_vuelve_al_modelo(
     assert "OSError" in modelo.recibidos[-1][-1].content
 
 
+def test_recorte_conserva_el_cv_aunque_no_sea_el_primer_mensaje() -> None:
+    cv = HumanMessage("CV " + "dato " * 100)
+    correo = HumanMessage("mi correo es a@b.com")
+    mensajes = [
+        HumanMessage("hola"),
+        AIMessage("x" * 5_000),
+        cv,
+        AIMessage("y" * 5_000),
+        correo,
+        preparar(1),
+        ToolMessage(content="z" * 5_000, tool_call_id="call_1"),
+        HumanMessage("turno actual"),
+    ]
+    assert recortar_historial(mensajes, 2_000) == [cv, correo, mensajes[-1]]
+
+
+def test_recorte_incluye_el_primer_turno_si_cabe_e_ignora_metadatos() -> None:
+    razonamiento = [{"type": "reasoning", "encrypted_content": "r" * 9_000}]
+    mensajes = [HumanMessage("hola"), AIMessage(content=razonamiento), HumanMessage("sigo")]
+    assert recortar_historial(mensajes, 1_000) == mensajes
+
+
 def test_recorte_conserva_cv_y_turno_actual() -> None:
     mensajes = [
         HumanMessage("CV original"),
