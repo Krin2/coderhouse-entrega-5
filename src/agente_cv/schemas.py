@@ -48,13 +48,25 @@ class RequisitosPuesto(BaseModel):
     requisitos: list[str]
 
 
+class Rubrica(BaseModel):
+    """Lo que juzga el LLM. La nota final la calcula el código."""
+
+    estructura: int = Field(ge=0, le=2, description="Estructura apta para ATS")
+    logros: int = Field(ge=0, le=2, description="Logros concretos y cuantificados")
+    redaccion: int = Field(ge=0, le=2, description="Calidad de la redacción")
+    datos_inventados: list[str] = Field(
+        description="Afirmaciones del CV ATS ausentes en el texto original; vacía si no hay"
+    )
+    mejoras: list[str] = Field(description="Hasta 3 mejoras concretas, una frase cada una")
+
+
 class Evaluacion(BaseModel):
     """Resultado de evaluar un CV ATS."""
 
     nota: int = Field(ge=0, le=10, description="Nota entera de 0 a 10")
-    mejoras: list[str] = Field(
-        default_factory=list, description="Hasta 3 mejoras concretas, una frase cada una"
-    )
+    mejoras: list[str] = Field(default_factory=list)
+    desglose: dict[str, int] = Field(default_factory=dict)
+    palabras_clave_ausentes: list[str] = Field(default_factory=list)
 
     @field_validator("mejoras")
     @classmethod

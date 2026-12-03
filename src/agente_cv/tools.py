@@ -155,11 +155,15 @@ def crear_herramientas(
         elif intentos >= max_intentos:
             resultado["siguiente_paso"] = (
                 "No quedan intentos: entrega la mejor versión, indica su nota y pregunta "
-                f"al usuario si quiere {max_intentos} iteraciones más."
+                f"al usuario si quiere {max_intentos} iteraciones más. Si hay palabras clave "
+                "ausentes, pregúntale además si tiene experiencia real en alguna."
             )
             cambios["marca_limite"] = len(mensajes_usuario(estado["messages"]))
         else:
-            resultado["siguiente_paso"] = "Aplica las mejoras sin inventar datos y vuelve a evaluar."
+            resultado["siguiente_paso"] = (
+                "Aplica las mejoras y vuelve a evaluar. Agrega una palabra clave ausente "
+                "solo si el texto del usuario la respalda; nunca inventes datos."
+            )
         return _responder(tool_call_id, resultado, **cambios)
 
     @tool
