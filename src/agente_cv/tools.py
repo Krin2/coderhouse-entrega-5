@@ -52,8 +52,9 @@ def crear_herramientas(
     ) -> Command[Any]:
         """Valida los datos de un CV y busca los requisitos del puesto en la base de datos.
 
-        Úsala SIEMPRE como primer paso, antes de redactar o evaluar un CV ATS, y de
-        nuevo cuando el usuario aporte datos que faltaban o cambie de puesto.
+        Úsala como primer paso, antes de redactar o evaluar un CV ATS. Vuelve a usarla
+        solo si antes devolvió "incompleto" o si el usuario cambia de puesto: los datos
+        que agregue después ya los ve el evaluador.
 
         Args:
             datos_cv: datos extraídos literalmente de lo que escribió el usuario. Deja
@@ -161,8 +162,9 @@ def crear_herramientas(
             cambios["marca_limite"] = len(mensajes_usuario(estado["messages"]))
         else:
             resultado["siguiente_paso"] = (
-                "Aplica las mejoras y vuelve a evaluar. Agrega una palabra clave ausente "
-                "solo si el texto del usuario la respalda; nunca inventes datos."
+                f"No respondas todavía: quedan {max_intentos - intentos} intentos. Aplica las "
+                "mejoras posibles y vuelve a llamar a evaluar_ats. Agrega una palabra clave "
+                "ausente solo si el texto del usuario la respalda; nunca inventes datos."
             )
         return _responder(tool_call_id, resultado, **cambios)
 

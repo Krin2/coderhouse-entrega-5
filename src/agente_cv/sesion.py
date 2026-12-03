@@ -94,7 +94,7 @@ class Sesion:
 
     async def atender(self, linea: str) -> bool:
         """Procesa una línea escrita. Devuelve `False` cuando hay que terminar."""
-        linea = linea.strip()
+        linea = linea.strip().lstrip("\ufeff").strip()  # BOM de las tuberías en Windows
         if not linea:
             return True
         if linea.lower() in SALIR:

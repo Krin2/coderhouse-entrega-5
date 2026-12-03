@@ -65,7 +65,7 @@ async def test_guardar_escribe_el_mejor_cv_y_protege_la_entrada(
 
 async def test_comandos_informativos_y_salida() -> None:
     sesion, consola = crear_sesion(modelo_con_guion())
-    for linea in ("/ayuda", "/puestos", "/nada", "/cv", ""):
+    for linea in ("\ufeff/ayuda", "/puestos", "/nada", "/cv", ""):
         assert await sesion.atender(linea)
     assert not await sesion.atender("/salir")
     salida = consola.export_text()

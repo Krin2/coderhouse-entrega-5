@@ -21,6 +21,7 @@ ACCIONES = {
     "autorizar_mas_iteraciones": "Habilitando más evaluaciones…",
 }
 MAXIMOS = {"encaje": 4, "estructura": 2, "logros": 2, "redaccion": 2}
+ETIQUETAS = {"redaccion": "redacción"}
 
 AYUDA = [
     ("/cv <ruta.txt>", "Adjunta un CV al próximo mensaje"),
@@ -44,7 +45,7 @@ def describir_progreso(mensaje: AnyMessage, max_intentos: int) -> list[tuple[str
 
     if "nota" in datos:
         detalle = " · ".join(
-            f"{clave} {valor}/{MAXIMOS.get(clave, '?')}"
+            f"{ETIQUETAS.get(clave, clave)} {valor}/{MAXIMOS.get(clave, '?')}"
             for clave, valor in datos.get("desglose", {}).items()
         )
         estilo = "green" if datos["nota"] >= 9 else "yellow"
