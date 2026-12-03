@@ -1,8 +1,10 @@
 """Evaluador de CV ATS basado en un LLM liviano con salida estructurada."""
 
-from typing import Protocol
+from typing import Any, Protocol
 
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import SystemMessage
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import Runnable
 from langchain_openai import ChatOpenAI
 
 from agente_cv.schemas import Evaluacion, RequisitosPuesto
@@ -21,6 +23,32 @@ Reglas:
 - Responde con la nota y como máximo 3 mejoras de una sola frase corta."""
 
 
+PROMPT = ChatPromptTemplate.from_messages(
+    [
+        SystemMessage(INSTRUCCIONES),
+        (
+            "human",
+            "PUESTO: {puesto}\n"
+            "PALABRAS CLAVE: {palabras_clave}\n"
+            "REQUISITOS: {requisitos}\n\n"
+            "TEXTO ORIGINAL DEL USUARIO:\n{texto_original}\n\n"
+            "CV ATS A EVALUAR:\n{cv_ats}",
+        ),
+    ]
+)
+
+
+def crear_modelo_evaluador(modelo: str) -> Runnable[Any, Any]:
+    llm = ChatOpenAI(
+        model=modelo,
+        reasoning_effort="none",
+        max_tokens=500,
+        timeout=60,
+        max_retries=2,
+    )
+    return llm.with_structured_output(Evaluacion)
+
+
 class Evaluador(Protocol):
     async def evaluar(
         self, texto_original: str, cv_ats: str, puesto: RequisitosPuesto
@@ -30,27 +58,20 @@ class Evaluador(Protocol):
 class EvaluadorLLM:
     """Implementación que consulta un modelo de OpenAI."""
 
-    def __init__(self, modelo: str) -> None:
-        llm = ChatOpenAI(
-            model=modelo,
-            reasoning_effort="none",
-            max_tokens=500,
-            timeout=60,
-            max_retries=2,
-        )
-        self._llm = llm.with_structured_output(Evaluacion)
+    def __init__(self, modelo: str, salida: Runnable[Any, Any] | None = None) -> None:
+        """`salida` permite reemplazar el modelo en las pruebas."""
+        self._cadena = PROMPT | (salida or crear_modelo_evaluador(modelo))
 
     async def evaluar(
         self, texto_original: str, cv_ats: str, puesto: RequisitosPuesto
     ) -> Evaluacion:
-        consulta = (
-            f"PUESTO: {puesto.nombre}\n"
-            f"PALABRAS CLAVE: {', '.join(puesto.palabras_clave)}\n"
-            f"REQUISITOS: {'; '.join(puesto.requisitos)}\n\n"
-            f"TEXTO ORIGINAL DEL USUARIO:\n{texto_original}\n\n"
-            f"CV ATS A EVALUAR:\n{cv_ats}"
-        )
-        resultado = await self._llm.ainvoke(
-            [SystemMessage(INSTRUCCIONES), HumanMessage(consulta)]
+        resultado = await self._cadena.ainvoke(
+            {
+                "puesto": puesto.nombre,
+                "palabras_clave": ", ".join(puesto.palabras_clave),
+                "requisitos": "; ".join(puesto.requisitos),
+                "texto_original": texto_original,
+                "cv_ats": cv_ats,
+            }
         )
         return Evaluacion.model_validate(resultado, from_attributes=True)
