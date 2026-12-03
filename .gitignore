@@ -223,3 +223,7 @@ __marimo__/
 .streamlit/secrets.toml
 
 #doc/
+
+# Bases SQLite locales (checkpoints del agente)
+*.sqlite
+*.sqlite-*
