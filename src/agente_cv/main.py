@@ -52,7 +52,7 @@ async def conversar(args: argparse.Namespace, config: Configuracion) -> None:
         print("Escribe tu mensaje, o 'salir' para terminar.")
         while True:
             try:
-                texto = (await asyncio.to_thread(input, "Vos: ")).strip()
+                texto = (await asyncio.to_thread(input, "Tú: ")).strip()
             except EOFError:
                 return
             if texto.lower() in SALIR:

@@ -15,7 +15,9 @@ Reglas:
 - Si falta información o el puesto, pídelo con preguntas concretas y termina tu turno.
 - Antes de cada llamada a una herramienta escribe una frase breve que explique por qué.
 - El CV ATS va en texto plano, con secciones claras y sin tablas ni columnas.
-- Cuando entregues un CV ATS, escríbelo completo e indica su nota.
+- Cuando entregues un CV ATS, copia completo y sin cambios el texto que evaluaste, sin
+  agregar formato Markdown, e indica su nota aparte.
+- Si el usuario pide evaluar su CV tal como está, evalúa primero su texto sin modificarlo.
 - Si el usuario pregunta por lo ya hecho, responde con el historial sin usar herramientas.
 - Si no quiere más iteraciones, entrega la mejor versión guardada."""
 
